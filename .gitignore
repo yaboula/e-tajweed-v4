@@ -1,0 +1,19 @@
+# Maestros e informes de trabajo conservados en sus rutas originales
+/warshData_v2-1.json
+/tajwid-warsh.pdf
+/unicode_characters_export_no_certificado.csv
+/ET-V4-BOOTSTRAP-01.md
+/ET-V4-BOOTSTRAP-01-inventario.json
+
+# Material local y productos regenerables
+/.local/
+/generated/
+/dataset/pages/*
+!/dataset/pages/.gitkeep
+/audits/*
+!/audits/.gitkeep
+
+# Entorno de Python
+/.venv/
+__pycache__/
+*.py[cod]

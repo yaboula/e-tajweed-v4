@@ -1,0 +1,10 @@
+{
+  "version": "0.005",
+  "status": "experimental",
+  "path": "generated/typography/E-Tajweed-Warsh-Naskh-0.005.ttf",
+  "bytes": 579856,
+  "sha256": "18b3516609807a12a1e74c790678c9ad2b976e90d5626aaaacb28b447d0ed490",
+  "opentype_features": {
+    "cv62": 1
+  }
+}

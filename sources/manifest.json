@@ -1,0 +1,39 @@
+{
+  "inputs": [
+    {
+      "role": "corpus maestro",
+      "path": "warshData_v2-1.json",
+      "bytes": 2764531,
+      "sha256": "44478993e0ff818b009a07602bd9902560abf1bf92a58b3cc5c5713822370796"
+    },
+    {
+      "role": "referencia visual MASTER-606",
+      "path": "tajwid-warsh.pdf",
+      "bytes": 170337614,
+      "sha256": "49d1eb9d9fc4eec031c43abc125ee7767059f6309d4d683b88374d166fa93b44"
+    },
+    {
+      "role": "base tipográfica Scheherazade New Medium 4.500",
+      "path": ".local/sources/ScheherazadeNew-Medium.ttf",
+      "bytes": 582492,
+      "sha256": "060b801307ec55d996d635578fffba0d95169f63e1d0f6061402185eaf4fa6af"
+    },
+    {
+      "role": "donante DigitalKhatt V2",
+      "path": ".local/sources/DigitalKhattV2.otf.zip",
+      "bytes": 279242,
+      "sha256": "9ad4ab18d3e7dd1605e0f34f1e770db1699c1877a81079b2316c7a16ecd8c06e",
+      "member": {
+        "path": "DigitalKhattV2.otf",
+        "bytes": 521832,
+        "sha256": "0935c48269a57c9808e52dfae47864c189396452901c689977156036a72dd217"
+      }
+    },
+    {
+      "role": "paquete de continuidad",
+      "path": ".local/continuidad/QRD-CONTINUIDAD-INTEGRAL-2026-12-07.zip",
+      "bytes": 48719762,
+      "sha256": "a67d81d47d0c68472587f4d2ee46c91a56939bbeb6fa542937b2e2f2dbfb7d80"
+    }
+  ]
+}
