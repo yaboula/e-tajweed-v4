@@ -45,3 +45,13 @@ La sección de licencias de la copia privada conserva el texto OFL 1.1 de la bas
 | `generated/` | Artefactos reproducibles de trabajo local. |
 
 Los materiales de partida y el rechazo del último ensayo de página 3 se localizan desde el [índice de continuidad](experiments/README.md). El dossier ET-V4-BOOTSTRAP-01 contiene el diagnóstico y la propuesta del primer piloto.
+
+## Piloto de Al-Fātiḥah
+
+El candidato de la página coránica 1 está en `dataset/pages/001.json`. La composición utiliza la página física 3 de MASTER-606, la paleta de laboratorio y el perfil tipográfico 0.005. El comando coteja las entradas y regenera la vista local a partir de esa revisión de los datos.
+
+```powershell
+uv run --locked python -m tools.extraction.fatiha
+```
+
+La vista autocontenida queda en `generated/fatiha/index.html` junto con el SVG. Allí pueden seleccionarse palabras, comparar con la imagen nativa y copiar la aleya original. El informe de comprobaciones y la ficha para la revisión independiente quedan en `audits/001.json` y `audits/001.md`. Los datos de página y sus productos se conservan en el área local.

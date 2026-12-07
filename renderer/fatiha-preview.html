@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Al-Fātiḥah · QRD</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #25302c;
+      --muted: #565f54;
+      --page: #f3f1e9;
+      --line: #deddd0;
+      --accent: #28645a;
+      --tint: #e5eeea;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 32px auto 48px; }
+    .header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+    h1 { margin: 0; font: 500 clamp(2.4rem, 6vw, 4rem)/1 Georgia, serif; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      padding: 8px 13px;
+    }
+    button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: #174e43; }
+    button:focus-visible, .word:focus-visible .hit { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+    .comparison.solo { grid-template-columns: minmax(0, 620px); justify-content: center; }
+    figure { min-width: 0; margin: 0; }
+    figcaption { margin: 0 0 6px; font-size: .9rem; color: var(--muted); }
+    .paper { background: white; border: 1px solid var(--line); }
+    .qrd-page, .reference img { display: block; width: 100%; height: auto; }
+    .qrd-page.plain .ink { fill: #222b2c; }
+    .word { cursor: pointer; }
+    .word .hit { stroke: transparent; stroke-width: 1.5; pointer-events: all; }
+    .word:hover .hit, .word[aria-pressed="true"] .hit { fill: #e5eeea; stroke: #91b3a5; }
+    .word:focus { outline: none; }
+    .word:focus-visible .hit { stroke: var(--accent); }
+    .ink.linked { stroke: var(--accent); stroke-width: .8; vector-effect: non-scaling-stroke; }
+    .reference { position: relative; }
+    .mark { position: absolute; border: 1.5px solid var(--accent); background: #70ac9218; pointer-events: none; }
+    .selection { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .selection-header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+    .selection h2 { margin: 0; font-weight: 600; font-size: .95rem; }
+    #selected-word { font: 1.65rem/1.7 "Noto Naskh Arabic", "Traditional Arabic", Arial, serif; }
+    .evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 14px; }
+    .evidence button { display: flex; align-items: center; gap: 7px; padding: 4px 8px; font-size: .87rem; }
+    .swatch { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #6c7369; }
+    .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .copy-row span { font-size: .9rem; color: var(--muted); }
+    .reading, textarea {
+      width: 100%;
+      margin: 7px 0 0;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: 1.25rem/1.75 "Noto Naskh Arabic", Arial, serif;
+      color: var(--ink);
+    }
+    .reading bdi { color: var(--accent); font: .9rem system-ui, sans-serif; }
+    textarea { resize: vertical; }
+    .feedback { min-height: 1.35rem; margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+    .evidence-detail { margin: -5px 0 14px; color: var(--muted); font-size: .87rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 720px) {
+      .comparison { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="header">
+      <div>
+        <h1>Al-Fātiḥah</h1>
+        <p class="subtitle">Página coránica 1 · MASTER-606, página física 3 · Auditoría independiente pendiente</p>
+      </div>
+      <div class="controls">
+        <button id="color" type="button" aria-pressed="true">Color QRD</button>
+        <button id="reference-toggle" type="button" aria-pressed="true" aria-controls="reference-panel">Referencia</button>
+      </div>
+    </header>
+
+    <div class="comparison" id="comparison">
+      <figure>
+        <figcaption>Composición SVG</figcaption>
+        <div class="paper">%%SVG%%</div>
+      </figure>
+      <figure id="reference-panel">
+        <figcaption>Imagen nativa de MASTER-606</figcaption>
+        <div class="paper reference">
+          <img alt="Basmala y seis líneas de Al-Fātiḥah en la página física 3" src="data:image/png;base64,%%REFERENCE%%">
+          <div id="reference-marks" aria-hidden="true"></div>
+        </div>
+      </figure>
+    </div>
+
+    <section class="selection" aria-labelledby="selected-heading">
+      <div class="selection-header">
+        <h2 id="selected-heading" aria-live="polite"></h2>
+        <bdi id="selected-word" dir="rtl" lang="ar"></bdi>
+      </div>
+      <div class="evidence" id="evidence" aria-label="Observaciones de la palabra"></div>
+      <p class="evidence-detail" id="evidence-detail" aria-live="polite" hidden></p>
+      <div class="copy-row">
+        <span id="ayah-reading-label">Texto de la aleya</span>
+        <button id="copy" type="button">Copiar aleya</button>
+      </div>
+      <p class="reading" id="ayah-reading" aria-labelledby="ayah-reading-label" dir="rtl" lang="ar"></p>
+      <textarea id="ayah-text" aria-label="Unicode original de la aleya" dir="rtl" lang="ar" rows="2" readonly spellcheck="false" hidden></textarea>
+      <p class="feedback" id="copy-status" role="status"></p>
+    </section>
+  </main>
+
+  <script type="application/json" id="qrd-data">%%DATA%%</script>
+  <script>
+    const data = JSON.parse(document.getElementById("qrd-data").textContent);
+    const page = document.querySelector(".qrd-page");
+    const reference = document.getElementById("reference-marks");
+    const evidence = document.getElementById("evidence");
+    const evidenceDetail = document.getElementById("evidence-detail");
+    const reading = document.getElementById("ayah-reading");
+    const ayahText = document.getElementById("ayah-text");
+    const copyStatus = document.getElementById("copy-status");
+    const referenceToggle = document.getElementById("reference-toggle");
+    const referencePanel = document.getElementById("reference-panel");
+    const parts = {
+      whole: "Grupo", body: "Cuerpo", dots: "Puntos", shadda: "Shadda",
+      vowel: "Vocal", small_alif: "Alif pequeña", pause_mark: "Pausa",
+      shared_stroke: "Trazo compartido", madd_wave: "Madd"
+    };
+    const colors = {
+      black: "negro", gray: "gris", blue_dark: "azul oscuro", blue_light: "azul claro",
+      green: "verde", orange: "naranja", yellow: "amarillo",
+      magenta_dark: "magenta oscuro", pink: "rosa"
+    };
+    const vowels = { "\u064e": "Fatḥa", "\u064f": "Ḍamma", "\u0650": "Kasra" };
+    let activeWord;
+
+    function showRegions(regions) {
+      const [x, y, width, height] = data.viewBox;
+      const marks = regions.map(([left, top, right, bottom]) => {
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        mark.style.left = ((left - x) * 100 / width) + "%";
+        mark.style.top = ((top - y) * 100 / height) + "%";
+        mark.style.width = ((right - left) * 100 / width) + "%";
+        mark.style.height = ((bottom - top) * 100 / height) + "%";
+        return mark;
+      });
+      reference.replaceChildren(...marks);
+    }
+
+    function selectObservation(observation, button) {
+      for (const control of evidence.children) {
+        control.setAttribute("aria-pressed", String(control === button));
+      }
+      for (const path of activeWord.querySelectorAll(".ink")) {
+        path.classList.toggle("linked", path.dataset.observations.split(" ").includes(observation.id));
+      }
+      showRegions(observation.regions);
+      const sample = data.samples[observation.id]?.regions[0];
+      const ranges = observation.refs.map(({span}) => "[" + span.join(", ") + ")").join(" · ");
+      evidenceDetail.textContent = observation.id + " · Índices " + ranges
+        + (sample?.median_rgb ? " · RGB mediano " + sample.median_rgb.join(", ") : "");
+      evidenceDetail.hidden = false;
+    }
+
+    function selectWord(element) {
+      if (activeWord) {
+        activeWord.setAttribute("aria-pressed", "false");
+        for (const path of activeWord.querySelectorAll(".linked")) path.classList.remove("linked");
+      }
+      activeWord = element;
+      activeWord.setAttribute("aria-pressed", "true");
+      const word = data.words[element.dataset.word];
+      document.getElementById("selected-heading").textContent = "Aleya " + word.number;
+      document.getElementById("selected-word").textContent = word.text;
+      ayahText.value = data.ayat[word.ayah];
+      ayahText.hidden = true;
+      const marker = document.createElement("bdi");
+      marker.dir = "ltr";
+      marker.textContent = word.number;
+      reading.replaceChildren(ayahText.value.slice(0, -1), marker);
+      copyStatus.textContent = "";
+      evidenceDetail.hidden = true;
+      const regions = word.observations.flatMap(item => item.regions);
+      const source = Array.from(data.ayat[word.ayah]);
+      showRegions([[
+        Math.min(...regions.map(box => box[0])), Math.min(...regions.map(box => box[1])),
+        Math.max(...regions.map(box => box[2])), Math.max(...regions.map(box => box[3]))
+      ]]);
+      evidence.replaceChildren(...word.observations.map(observation => {
+        const button = document.createElement("button");
+        const [start] = observation.refs[0].span;
+        const label = observation.part === "vowel" && vowels[source[start]]
+          ? vowels[source[start]] : parts[observation.part] || observation.part;
+        const ink = colors[observation.color] || (observation.presence === "no_trace"
+          ? "sin trazo visible" : "pendiente");
+        button.type = "button";
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", label + " · " + ink + " · índice " + start);
+        if (observation.color) {
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.style.backgroundColor = data.palette[observation.color];
+          swatch.setAttribute("aria-hidden", "true");
+          button.append(swatch);
+        }
+        button.append(label + " · " + ink);
+        button.addEventListener("click", () => selectObservation(observation, button));
+        return button;
+      }));
+    }
+
+    page.addEventListener("click", event => {
+      const word = event.target.closest("[data-word]");
+      if (word) selectWord(word);
+    });
+    page.addEventListener("keydown", event => {
+      const word = event.target.closest("[data-word]");
+      if (word && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        selectWord(word);
+      }
+    });
+
+    document.getElementById("color").addEventListener("click", event => {
+      const plain = page.classList.toggle("plain");
+      event.currentTarget.setAttribute("aria-pressed", String(!plain));
+    });
+    function showReference(visible) {
+      referencePanel.hidden = !visible;
+      document.getElementById("comparison").classList.toggle("solo", !visible);
+      referenceToggle.setAttribute("aria-pressed", String(visible));
+    }
+
+    referenceToggle.addEventListener("click", () => showReference(referencePanel.hidden));
+    const copyButton = document.getElementById("copy");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(ayahText.value);
+        copyStatus.textContent = "Aleya copiada.";
+      } catch {
+        ayahText.hidden = false;
+        ayahText.select();
+        const copied = document.execCommand("copy");
+        ayahText.hidden = copied;
+        if (copied) copyButton.focus();
+        copyStatus.textContent = copied ? "Aleya copiada." : "Texto seleccionado para copiar.";
+      }
+    });
+
+    showReference(!window.matchMedia("(max-width: 720px)").matches);
+    selectWord(document.getElementById("a05-w02"));
+  </script>
+</body>
+</html>

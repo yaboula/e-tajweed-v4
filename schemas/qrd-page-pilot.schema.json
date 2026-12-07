@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QRD · página candidata",
+  "type": "object",
+  "required": ["schema_version", "page", "pdf_page", "scope", "status", "source", "image", "fragments", "observations", "layout"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "qrd-page-pilot/1"},
+    "page": {"type": "integer", "minimum": 1},
+    "pdf_page": {"type": "integer", "minimum": 1},
+    "scope": {"const": "full_page_candidate"},
+    "status": {"const": "draft"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "source": {
+      "type": "object",
+      "required": ["corpus_sha256", "pdf_sha256", "palette_sha256", "checkpoint_sha256"],
+      "additionalProperties": {"$ref": "#/$defs/digest"},
+      "minProperties": 4,
+      "maxProperties": 4
+    },
+    "image": {
+      "type": "object",
+      "required": ["size", "xref", "sha256"],
+      "properties": {
+        "size": {"$ref": "#/$defs/span"},
+        "xref": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/digest"}
+      },
+      "additionalProperties": false
+    },
+    "fragments": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}},
+    "observations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/observation"}},
+    "layout": {
+      "type": "object",
+      "required": ["view_box", "font_px", "basmala", "lines"],
+      "additionalProperties": false,
+      "properties": {
+        "view_box": {"$ref": "#/$defs/region"},
+        "font_px": {"type": "number", "exclusiveMinimum": 0},
+        "basmala": {
+          "type": "object",
+          "required": ["observation", "baseline", "words"],
+          "properties": {
+            "observation": {"type": "string"},
+            "baseline": {"type": "number", "minimum": 0},
+            "words": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["text", "x", "runs"],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {"type": "string", "minLength": 1},
+                  "x": {"$ref": "#/$defs/span"},
+                  "runs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": ["span", "color", "region"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "span": {"$ref": "#/$defs/span"},
+                        "color": {"type": "string"},
+                        "region": {"$ref": "#/$defs/region"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["number", "baseline", "items"],
+            "additionalProperties": false,
+            "properties": {
+              "number": {"type": "integer", "minimum": 2},
+              "baseline": {"type": "number", "minimum": 0},
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": ["ayah", "span", "x"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "ayah": {"type": "integer", "minimum": 1},
+                        "span": {"$ref": "#/$defs/span"},
+                        "x": {"$ref": "#/$defs/span"}
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": ["marker"],
+                      "properties": {"marker": {"type": "integer", "minimum": 1}},
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "span": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+    "region": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}},
+    "ref": {
+      "type": "object",
+      "required": ["ayah", "span"],
+      "additionalProperties": false,
+      "properties": {
+        "ayah": {"type": "integer", "minimum": 1},
+        "span": {"$ref": "#/$defs/span"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": ["id", "role", "refs", "part", "presence", "color", "color_state", "regions", "alignment", "review"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^p[0-9]{3}-[0-9]{3}$"},
+        "role": {"enum": ["text", "editorial", "unassigned"]},
+        "refs": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+        "part": {"enum": ["whole", "body", "dots", "vowel", "shadda", "sukun", "small_alif", "madd_wave", "hamza", "shared_stroke", "frame", "pause_mark", "ayah_marker", "basmala", "other_mark"]},
+        "presence": {"enum": ["present", "no_trace", "unknown"]},
+        "color": {"type": ["string", "null"]},
+        "color_state": {"enum": ["assigned", "unknown", "mixed", "not_applicable"]},
+        "regions": {"type": "array", "items": {"$ref": "#/$defs/region"}},
+        "alignment": {"enum": ["direct_candidate", "group_candidate", "equivalent_candidate", "context", "unresolved"]},
+        "review": {"enum": ["candidate", "unresolved"]},
+        "note": {"type": "string"},
+        "instance": {"type": "integer", "minimum": 1},
+        "anchor": {
+          "type": "object",
+          "required": ["ayah", "relation"],
+          "properties": {
+            "ayah": {"type": "integer", "minimum": 1},
+            "relation": {"enum": ["before", "near", "within", "after"]},
+            "span": {"$ref": "#/$defs/span"}
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

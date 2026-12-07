@@ -1,0 +1,26 @@
+{
+  "catalog_id": "QRD-PALETTE",
+  "version": "0.1-draft",
+  "status": "proposed_closed_palette_for_lab_pending_independent_verification",
+  "source": {
+    "file": "tajwid-warsh.pdf",
+    "sha256": "49d1eb9d9fc4eec031c43abc125ee7767059f6309d4d683b88374d166fa93b44",
+    "pages": 606
+  },
+  "origin": "CP022 nominal palette retained in QRD-STRUCTURE-01 manifest; not an independent certification of exact ink RGB",
+  "colors": {
+    "black": "#080808",
+    "gray": "#9F9F9F",
+    "blue_dark": "#016893",
+    "blue_light": "#01ABE7",
+    "green": "#039E38",
+    "orange": "#E88812",
+    "yellow": "#E2AE0A",
+    "magenta_dark": "#AB035F",
+    "pink": "#E3017E"
+  },
+  "unresolved": {
+    "color": null,
+    "meaning": "unassigned or uncertain; not a new color"
+  }
+}
