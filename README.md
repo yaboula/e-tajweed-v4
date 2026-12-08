@@ -65,3 +65,5 @@ Las 604 imágenes aprobadas están en `generated/prepare-images-01/result/prepar
 La misión AYAH-MARKER-DETECTION-01 dispone de un detector por imagen o por lote, una comprobación de coordenadas y un visor de revisión con los PNG oficiales. El [informe de la misión](docs/ayah-marker-detection-01.md) describe la reproducción, las métricas y los casos pendientes de aprobación.
 
 El propietario aceptó el detector como entrada operativa para AYAH-MARKER-NUMBER-RECOGNITION-01. El [informe de reconocimiento](docs/ayah-marker-number-recognition-01.md) documenta la lectura de los números impresos, el orden por filas y las comprobaciones frente al corpus.
+
+El propietario aprobó el reconocimiento como entrada para AYAH-PAGE-CONTINUATION-01. El [informe de continuidades](docs/ayah-page-continuation-01.md) registra el examen de los 603 límites, las cuatro divisiones y la convención Unicode.
