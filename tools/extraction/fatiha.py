@@ -194,7 +194,7 @@ def ink_samples(image, observations, palette):
 
 def main():
     dataset_path = "dataset/pages/001.json"
-    palette_path = "catalogs/palette.json"
+    palette_path = ".local/continuidad/paquete/qrd_catalogs_draft/palette.json"
     checkpoint_path = ".local/continuidad/paquete/qrd_structure_01/pages/001.json"
     page = load_json(dataset_path)
     Draft202012Validator(load_json("schemas/qrd-page-pilot.schema.json")).validate(page)

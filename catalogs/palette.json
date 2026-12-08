@@ -1,26 +1,226 @@
 {
   "catalog_id": "QRD-PALETTE",
-  "version": "0.1-draft",
-  "status": "proposed_closed_palette_for_lab_pending_independent_verification",
+  "version": "1.0.0",
+  "status": "operative",
   "source": {
     "file": "tajwid-warsh.pdf",
     "sha256": "49d1eb9d9fc4eec031c43abc125ee7767059f6309d4d683b88374d166fa93b44",
-    "pages": 606
+    "pages": 606,
+    "edition": "MASTER-606",
+    "prepared_png_pages": 604,
+    "prepared_manifest_sha256": "0a4d568f6568441447e79ec94e1babf3fd0bf46c1a6f80d002fb7aaaa842f189",
+    "text_geometry_version": "et-v4-page-text/2",
+    "text_manifest_sha256": "6ebb00288cb0dda3ed0326586a653cb26e3df68ba9b0360f792ee4ba0dc0cda5",
+    "reference_commit": "c8e2f886f83dee2b2ddf846c675d9c6192840095"
   },
-  "origin": "CP022 nominal palette retained in QRD-STRUCTURE-01 manifest; not an independent certification of exact ink RGB",
+  "scope": "observed Quranic text ink",
   "colors": {
-    "black": "#080808",
+    "black": "#000000",
     "gray": "#9F9F9F",
-    "blue_dark": "#016893",
-    "blue_light": "#01ABE7",
-    "green": "#039E38",
-    "orange": "#E88812",
-    "yellow": "#E2AE0A",
-    "magenta_dark": "#AB035F",
-    "pink": "#E3017E"
+    "blue_dark": "#026890",
+    "blue_light": "#03A5F1",
+    "green": "#0CA039",
+    "orange": "#EF8C1C",
+    "yellow": "#C5A61A",
+    "magenta_dark": "#AE005B",
+    "pink": "#DD007A"
+  },
+  "recognition": {
+    "black": {
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "max_delta_e76": 10,
+      "evidence_ref": "black"
+    },
+    "gray": {
+      "rgb": [
+        159,
+        159,
+        159
+      ],
+      "max_delta_e76": 8.5,
+      "evidence_ref": "gray"
+    },
+    "blue_dark": {
+      "rgb": [
+        2,
+        104,
+        144
+      ],
+      "max_delta_e76": 13,
+      "evidence_ref": "blue_dark"
+    },
+    "blue_light": {
+      "rgb": [
+        3,
+        165,
+        241
+      ],
+      "max_delta_e76": 14,
+      "evidence_ref": "blue_light"
+    },
+    "green": {
+      "rgb": [
+        12,
+        160,
+        57
+      ],
+      "max_delta_e76": 12,
+      "evidence_ref": "green"
+    },
+    "orange": {
+      "rgb": [
+        239,
+        140,
+        28
+      ],
+      "max_delta_e76": 13,
+      "evidence_ref": "orange"
+    },
+    "yellow": {
+      "rgb": [
+        197,
+        166,
+        26
+      ],
+      "max_delta_e76": 14,
+      "evidence_ref": "yellow"
+    },
+    "magenta_dark": {
+      "rgb": [
+        174,
+        0,
+        91
+      ],
+      "max_delta_e76": 10,
+      "evidence_ref": "magenta_dark"
+    },
+    "pink": {
+      "rgb": [
+        221,
+        0,
+        122
+      ],
+      "max_delta_e76": 10,
+      "evidence_ref": "pink"
+    }
+  },
+  "recognition_policy": {
+    "input": "RGB uint8 decoded from approved PNG",
+    "representative": "channelwise median of three visually checked calibrating core pixels",
+    "distance": "CIE76, Euclidean in float32 sRGB-derived CIELAB (D65)",
+    "min_margin_delta_e76": 3.5,
+    "max_darkest_ink_channel": 205,
+    "background_min_channel": 237,
+    "background_max_spread": 19,
+    "flat_3x3_max_channel_range": 32,
+    "flat_neighbors_including_center": 2,
+    "nonflat_chromatic_neighbors_including_center": 4,
+    "editorial_exclusion_margin_px": 6,
+    "editorial_context": "Use the v2 boxes for numbered markers, empty ornaments, basmalas and full-width sura bands; apply textual classification only inside independently identified textual regions. Some editorial hues coincide with textual hues.",
+    "ambiguous": "Return unresolved for poor distance, insufficient separation or weak local support. Keep mixed edges, JPEG halos and unclassified/editorial regions for review. Hue is not a tajwid rule."
   },
   "unresolved": {
     "color": null,
-    "meaning": "unassigned or uncertain; not a new color"
+    "meaning": "uncertain, mixed or outside the supported color envelope"
+  },
+  "evidence": {
+    "coordinate_system": "zero-based x,y in source-sized prepared PNG",
+    "holdout": "pages divisible by five, excluded from representative RGB calibration",
+    "visual_sheet": "muestras-palette.png (private COLOR-PALETTE-01 checkpoint)",
+    "measurements": "validacion-palette.json (private COLOR-PALETTE-01 checkpoint)",
+    "samples": {
+      "black": [
+        {"page": 146, "xy_prepared": [729, 1270], "role": "calibration"},
+        {"page": 145, "xy_prepared": [788, 719], "role": "holdout"},
+        {"page": 276, "xy_prepared": [464, 430], "role": "calibration"},
+        {"page": 290, "xy_prepared": [596, 522], "role": "holdout"},
+        {"page": 474, "xy_prepared": [637, 792], "role": "calibration"},
+        {"page": 540, "xy_prepared": [283, 898], "role": "holdout"}
+      ],
+      "gray": [
+        {"page": 16, "xy_prepared": [363, 862], "role": "calibration"},
+        {"page": 10, "xy_prepared": [535, 1332], "role": "holdout"},
+        {"page": 334, "xy_prepared": [316, 131], "role": "calibration"},
+        {"page": 205, "xy_prepared": [19, 342], "role": "holdout"},
+        {"page": 473, "xy_prepared": [148, 249], "role": "calibration"},
+        {"page": 405, "xy_prepared": [818, 1183], "role": "holdout"}
+      ],
+      "blue_dark": [
+        {"page": 199, "xy_prepared": [886, 1170], "role": "calibration"},
+        {"page": 10, "xy_prepared": [901, 618], "role": "holdout"},
+        {"page": 301, "xy_prepared": [566, 1353], "role": "calibration"},
+        {"page": 290, "xy_prepared": [411, 617], "role": "holdout"},
+        {"page": 406, "xy_prepared": [724, 1086], "role": "calibration"},
+        {"page": 540, "xy_prepared": [179, 619], "role": "holdout"}
+      ],
+      "blue_light": [
+        {"page": 146, "xy_prepared": [373, 245], "role": "calibration"},
+        {"page": 45, "xy_prepared": [428, 427], "role": "holdout"},
+        {"page": 303, "xy_prepared": [219, 979], "role": "calibration"},
+        {"page": 290, "xy_prepared": [770, 427], "role": "holdout"},
+        {"page": 541, "xy_prepared": [202, 1075], "role": "calibration"},
+        {"page": 590, "xy_prepared": [800, 877], "role": "holdout"}
+      ],
+      "green": [
+        {"page": 188, "xy_prepared": [548, 1271], "role": "calibration"},
+        {"page": 5, "xy_prepared": [279, 433], "role": "holdout"},
+        {"page": 332, "xy_prepared": [275, 810], "role": "calibration"},
+        {"page": 280, "xy_prepared": [539, 620], "role": "holdout"},
+        {"page": 491, "xy_prepared": [725, 340], "role": "calibration"},
+        {"page": 535, "xy_prepared": [204, 156], "role": "holdout"}
+      ],
+      "orange": [
+        {"page": 164, "xy_prepared": [854, 1274], "role": "calibration"},
+        {"page": 180, "xy_prepared": [373, 803], "role": "holdout"},
+        {"page": 371, "xy_prepared": [390, 616], "role": "calibration"},
+        {"page": 275, "xy_prepared": [348, 633], "role": "holdout"},
+        {"page": 536, "xy_prepared": [724, 1361], "role": "calibration"},
+        {"page": 495, "xy_prepared": [550, 1168], "role": "holdout"}
+      ],
+      "yellow": [
+        {"page": 146, "xy_prepared": [100, 602], "role": "calibration"},
+        {"page": 145, "xy_prepared": [254, 1069], "role": "holdout"},
+        {"page": 326, "xy_prepared": [280, 885], "role": "calibration"},
+        {"page": 225, "xy_prepared": [590, 238], "role": "holdout"},
+        {"page": 422, "xy_prepared": [618, 1067], "role": "calibration"},
+        {"page": 540, "xy_prepared": [42, 232], "role": "holdout"}
+      ],
+      "magenta_dark": [
+        {"page": 151, "xy_prepared": [855, 257], "role": "calibration"},
+        {"page": 50, "xy_prepared": [893, 256], "role": "holdout"},
+        {"page": 367, "xy_prepared": [856, 149], "role": "calibration"},
+        {"page": 305, "xy_prepared": [787, 252], "role": "holdout"},
+        {"page": 489, "xy_prepared": [872, 613], "role": "calibration"},
+        {"page": 440, "xy_prepared": [900, 526], "role": "holdout"}
+      ],
+      "pink": [
+        {"page": 167, "xy_prepared": [319, 528], "role": "calibration"},
+        {"page": 40, "xy_prepared": [852, 713], "role": "holdout"},
+        {"page": 219, "xy_prepared": [301, 178], "role": "calibration"},
+        {"page": 300, "xy_prepared": [348, 799], "role": "holdout"},
+        {"page": 418, "xy_prepared": [398, 810], "role": "calibration"},
+        {"page": 400, "xy_prepared": [40, 64], "role": "holdout"}
+      ],
+      "background": [
+        {"page": 1, "xy_prepared": [30, 24], "role": "control"}
+      ],
+      "unresolved": [
+        {"page": 423, "xy_prepared": [113, 53], "role": "control"},
+        {"page": 482, "xy_prepared": [69, 230], "role": "control"},
+        {"page": 16, "xy_prepared": [362, 862], "role": "control"},
+        {"page": 205, "xy_prepared": [19, 341], "role": "control"},
+        {"page": 405, "xy_prepared": [818, 1182], "role": "control"},
+        {"page": 473, "xy_prepared": [148, 248], "role": "control"}
+      ],
+      "editorial": [
+        {"page": 604, "xy_prepared": [764, 50], "role": "control"},
+        {"page": 3, "xy_prepared": [722, 150], "role": "control"},
+        {"page": 604, "xy_prepared": [89, 81], "role": "control"}
+      ]
+    }
   }
 }

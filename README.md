@@ -48,7 +48,7 @@ Los materiales de partida y el rechazo del último ensayo de página 3 se locali
 
 ## Piloto de Al-Fātiḥah
 
-El candidato de la página coránica 1 está en `dataset/pages/001.json`. La composición utiliza la página física 3 de MASTER-606, la paleta de laboratorio y el perfil tipográfico 0.005. El comando coteja las entradas y regenera la vista local a partir de esa revisión de los datos.
+El candidato de la página coránica 1 está en `dataset/pages/001.json`. La composición utiliza la página física 3 de MASTER-606, la paleta histórica del paquete privado de continuidad y el perfil tipográfico 0.005. El comando coteja las entradas y regenera la vista local a partir de esa revisión de los datos.
 
 ```powershell
 uv run --locked python -m tools.extraction.fatiha
@@ -73,3 +73,7 @@ El propietario aprobó los cuatro cortes. [PAGE-TEXT-DATASET-01](docs/page-text-
 ## Colección textual operativa
 
 `et-v4-page-text/2` es la única colección textual operativa de MASTER-606. El [informe de cierre](docs/input-data-integrity-close-01.md) registra las comprobaciones y la restauración. El [manifiesto operativo](sources/page-text-release.json) identifica la colección vigente y su antecedente histórico. El [contrato de consumo](docs/page-text-consumption-v2.md) fija las reglas de índices Unicode, numeración y elementos editoriales.
+
+## Paleta de MASTER-606
+
+El [catálogo operativo](catalogs/palette.json) identifica los nueve colores confirmados del texto coránico. El [informe cromático](docs/color-palette-01.md) registra el barrido de los 604 PNG, las muestras y el uso de la herramienta de reconocimiento y comprobación.
