@@ -1,9 +1,10 @@
-"""Experimental full-width, straight line cuts on official MASTER-606 page 003."""
+"""Straight line segmentation and validation on official MASTER-606 PNGs."""
 
 import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+from time import perf_counter
 
 import cv2 as cv
 import numpy as np
@@ -79,15 +80,18 @@ def segment(rgb, markers):
             "cuts": cuts}
 
 
-def crossing_components(rgb, cuts):
+def crossing_components(rgb, cuts, links=None):
     darkest = rgb.min(axis=2)
     for level in (*THRESHOLDS, *SENSITIVITY):
-        _, _, stats, _ = cv.connectedComponentsWithStats((darkest <= level).astype(np.uint8), connectivity=8)
+        selected = [cut for cut in cuts if links is None or links[level][cut["y"]]]
+        if selected:
+            _, _, stats, _ = cv.connectedComponentsWithStats((darkest <= level).astype(np.uint8), connectivity=8)
+            boxes = stats[1:]
         for cut in cuts:
             y = cut["y"]
-            crossing = [list(map(int, row)) for row in stats[1:] if row[1] < y < row[1] + row[3]]
-            for i, (x, top, width, height, area) in enumerate(crossing):
-                crossing[i] = {"box_prepared": [x, top, x + width, top + height], "pixels": area}
+            rows = boxes[(boxes[:, 1] < y) & (y < boxes[:, 1] + boxes[:, 3])] if cut in selected else []
+            crossing = [{"box_prepared": [x, top, x + width, top + height], "pixels": area}
+                        for x, top, width, height, area in (list(map(int, row)) for row in rows)]
             cut.setdefault("crossing_components", {})[level] = crossing
 
 
@@ -193,15 +197,78 @@ def run(args):
     print(f"Page {PAGE:03}: {len(lines)} lines, {len(cuts)} cuts, exact RGB reconstruction")
 
 
+def scan(args):
+    from tools.line_layout import page_result
+
+    manifest = load_manifest(args.manifest)
+    requested = sorted(set(args.pages)) if args.pages else sorted(manifest)
+    index = json.loads(tagged_bytes(args.text / "manifest.json", TEXT_MANIFEST_SHA256))
+    hashes = {item["file"]: item["sha256"] for item in index["files"]}
+    started = perf_counter()
+    with args.output.open("x", encoding="utf-8", newline="\n") as stream:
+        for number in requested:
+            name = f"pages/{number:03}.json"
+            page = json.loads(tagged_bytes(args.text / name, hashes[name]))
+            if page["page"] != number:
+                raise ValueError(f"Unexpected page identity in {name}")
+            entry = manifest[number]
+            result = page_result(read_rgb(args.images, entry), entry, page)
+            stream.write(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n")
+    print(f"{len(requested)} pages checked in {perf_counter() - started:.3f}s")
+
+
+def render(args):
+    with args.from_inventory.open(encoding="utf-8") as stream:
+        result = next((row for line in stream if (row := json.loads(line))["page"] == args.page), None)
+    if result is None:
+        raise ValueError(f"Page {args.page:03} is absent from the inventory")
+    entry = load_manifest(args.manifest)[args.page]
+    rgb = read_rgb(args.images, entry)
+    height, width = rgb.shape[:2]
+    if result["prepared_png_sha256"] != entry["prepared_sha256"]:
+        raise ValueError("The inventory was made from another PNG")
+    rebuilt = sha256()
+    last = 0
+    verified = []
+    for band in result["bands"]:
+        x0, start, x1, stop = band["box_prepared"]
+        if (x0, start, x1) != (0, last, width) or not last < stop <= height:
+            raise ValueError("The inventory bands are not a full-width partition")
+        pixels = rgb[start:stop]
+        if sha256(pixels.tobytes()).hexdigest() != band["rgb_sha256"]:
+            raise ValueError("A band does not match its stored pixel digest")
+        rebuilt.update(pixels.tobytes())
+        last = stop
+        verified.append((band, pixels))
+    if last != height or rebuilt.hexdigest() != entry["retained_rgb_sha256"]:
+        raise ValueError("The inventory does not reconstruct the approved raster")
+    args.output.mkdir(parents=True, exist_ok=False)
+    for band, pixels in verified:
+        Image.fromarray(pixels).save(args.output / f"{band['band']:02}-{band['kind']}.png")
+    overview(Image.fromarray(rgb), result["cuts"], args.output / f"page-{args.page:03}-cuts.png")
+    print(f"Page {args.page:03}: {len(verified)} bands reconstructed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", type=Path, default=PREPARED / "prepared")
     parser.add_argument("--manifest", type=Path, default=PREPARED / "manifest.json")
     parser.add_argument("--text", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--inventory", action="store_true", help="write one JSON record per page")
+    parser.add_argument("--pages", nargs="+", type=int, choices=range(1, 605), metavar="1–604")
+    parser.add_argument("--from-inventory", type=Path, help="render only one previously measured page")
+    parser.add_argument("--page", type=int, choices=range(1, 605), metavar="1–604")
     args = parser.parse_args()
     cv.setNumThreads(1)
-    run(args)
+    if args.inventory and args.from_inventory is None and args.page is None:
+        scan(args)
+    elif args.from_inventory is not None and args.page and not args.inventory and not args.pages:
+        render(args)
+    elif not (args.inventory or args.from_inventory or args.page or args.pages):
+        run(args)
+    else:
+        parser.error("use --inventory [--pages ...], or --from-inventory FILE --page N")
 
 
 if __name__ == "__main__":

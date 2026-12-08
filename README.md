@@ -81,3 +81,5 @@ El [catálogo operativo](catalogs/palette.json) identifica los nueve colores con
 ## Segmentación experimental por renglones
 
 La [primera prueba de cortes horizontales](docs/line-segmentation-01.md) documenta la página 003, las coordenadas y la verificación de los recortes.
+
+La [validación global de cortes rectos](docs/line-segmentation-02.md) documenta el barrido de las 604 páginas, los conflictos detectados y su revisión visual selectiva.
