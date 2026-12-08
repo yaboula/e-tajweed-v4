@@ -1,0 +1,21 @@
+{
+  "project": "E-TAJWEED V4",
+  "mission": "LINE-SEGMENTATION-04",
+  "status": "pending_owner_approval",
+  "base_branch": "codex/visual-optimization-02",
+  "base_commit": "237177aaa38421b91ae4e6d8ac79824f4a2fda5c",
+  "b2_inventory_sha256": "0b67b27695c20fb2672a5214872a9dac8d009313fb3aff016854408077ad6e69",
+  "prepared_manifest_sha256": "0a4d568f6568441447e79ec94e1babf3fd0bf46c1a6f80d002fb7aaaa842f189",
+  "inventory": {
+    "file": "inventario-e4.zip",
+    "drive_url": "https://drive.google.com/file/d/170pIn5tYj_HOjKte5NkqxaJMVUoxNFRu/view",
+    "bytes": 70716,
+    "sha256": "522c105de2c2e50f3ede79cacc8234eaf7b85bd5bab123955d6c8d7690d11e5b",
+    "jsonl_sha256": "0bd13f2e693813b54432fda1a704cfe3645d7b064c37f542e088c671a38effb9"
+  },
+  "checkpoint": {
+    "file": "checkpoint-line-segmentation-04.json",
+    "drive_folder": "https://drive.google.com/drive/folders/1w-8kw7d76Q2FN1lar2mSStn1VgTxBv6E",
+    "requires_authorized_drive_access": true
+  }
+}
