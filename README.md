@@ -55,3 +55,7 @@ uv run --locked python -m tools.extraction.fatiha
 ```
 
 La vista autocontenida queda en `generated/fatiha/index.html` junto con el SVG. Allí pueden seleccionarse palabras, comparar con la imagen nativa y copiar la aleya original. El informe de comprobaciones y la ficha para la revisión independiente quedan en `audits/001.json` y `audits/001.md`. Los datos de página y sus productos se conservan en el área local.
+
+## Preparación de MASTER-606
+
+El [informe y protocolo PREPARE-IMAGES-01](docs/prepare-images-01.md) documenta la extracción de las 604 imágenes, las geometrías de recorte, su verificación y la recuperación del checkpoint privado. El trabajo sobre marcadores queda suspendido mientras el propietario revisa esta entrega.
