@@ -41,4 +41,4 @@ uv run --locked --group ayah-markers python -m tools.line_blocks_e4 verify --b2 
 uv run --locked --group ayah-markers python -m tools.line_blocks_e4 crop --inventory inventario-e4.zip --id 305/E01 --output p305-e01.png
 ```
 
-El inventario, las estadísticas y la evidencia automática se conservan en Drive privado. Los bloques pueden regenerarse desde sus coordenadas. El [índice de restauración](../sources/line-segmentation-e4.json) localiza el inventario y el checkpoint. La agrupación queda pendiente de aprobación definitiva para su uso en producción.
+El inventario, las estadísticas y la evidencia automática se conservan en Drive privado. Los bloques pueden regenerarse desde sus coordenadas. El [índice de restauración](../sources/line-segmentation-e4.json) localiza el inventario y el checkpoint y recoge la aprobación definitiva de E4 registrada en [WORD-MAPPING-01](word-mapping-01.md).

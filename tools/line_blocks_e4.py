@@ -10,14 +10,15 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-from tools.ayah_markers import MANIFEST_SHA256, PREPARED, load_manifest
-from tools.color_palette import read_rgb
+from tools.ayah_markers import MANIFEST_SHA256, PREPARED, ROOT, load_manifest
+from tools.color_palette import read_rgb, tagged_bytes
 from tools.line_blocks import KINDS, write_json
 
 
 B2_SHA256 = "0b67b27695c20fb2672a5214872a9dac8d009313fb3aff016854408077ad6e69"
 TARGET = 4
 ID_PATTERN = re.compile(r"([0-9]{3})/E([0-9]{2})")
+E4_RELEASE = ROOT / "sources/line-segmentation-e4.json"
 
 
 def load_pages(path, expected_hash=None):
@@ -32,6 +33,16 @@ def load_pages(path, expected_hash=None):
     if [page["page"] for page in pages] != list(range(1, 605)):
         raise ValueError("Expected the approved 604-page order")
     return pages
+
+
+def load_approved(path):
+    release = json.loads(E4_RELEASE.read_bytes())
+    if release["status"] != "approved":
+        raise ValueError("E4 is not approved")
+    inventory = release["inventory"]
+    if path.suffix.lower() == ".zip":
+        tagged_bytes(path, inventory["sha256"])
+    return load_pages(path, inventory["jsonl_sha256"]), inventory["jsonl_sha256"]
 
 
 def native_box(box, entry):
@@ -161,6 +172,23 @@ def inventory_bytes(pages):
 
 
 def crop(pages, identifier, manifest, images, destination):
+    page, block = find_block(pages, identifier, manifest)
+    page_number = page["page"]
+    entry = manifest[page_number]
+    rgb = read_rgb(images, entry)
+    if sha256(rgb.tobytes()).hexdigest() != entry["retained_rgb_sha256"]:
+        raise ValueError(f"Decoded RGB differs from official PNG: {page_number:03}")
+    _, top, _, bottom = block["box_prepared"]
+    patch = rgb[top:bottom]
+    with destination.open("xb") as output:
+        Image.fromarray(patch).save(output, format="PNG")
+    with Image.open(destination) as saved:
+        if saved.mode != "RGB" or saved.size != (rgb.shape[1], bottom - top) or saved.tobytes() != patch.tobytes():
+            raise ValueError(f"RGB mismatch in generated crop: {destination}")
+    return {"page": page_number, **block, "rgb_sha256": sha256(patch.tobytes()).hexdigest()}
+
+
+def find_block(pages, identifier, manifest):
     match = ID_PATTERN.fullmatch(identifier)
     if not match:
         raise ValueError("Expected an E4 ID such as 003/E01")
@@ -173,17 +201,7 @@ def crop(pages, identifier, manifest, images, destination):
     block = page["blocks"][block_number - 1]
     if block["id"] != identifier:
         raise ValueError(f"Inventory ID mismatch: {identifier}")
-    rgb = read_rgb(images, entry)
-    if sha256(rgb.tobytes()).hexdigest() != entry["retained_rgb_sha256"]:
-        raise ValueError(f"Decoded RGB differs from official PNG: {page_number:03}")
-    _, top, _, bottom = block["box_prepared"]
-    patch = rgb[top:bottom]
-    with destination.open("xb") as output:
-        Image.fromarray(patch).save(output, format="PNG")
-    with Image.open(destination) as saved:
-        if saved.mode != "RGB" or saved.size != (rgb.shape[1], bottom - top) or saved.tobytes() != patch.tobytes():
-            raise ValueError(f"RGB mismatch in generated crop: {destination}")
-    return {"page": page_number, **block, "rgb_sha256": sha256(patch.tobytes()).hexdigest()}
+    return page, block
 
 
 def main():
@@ -204,7 +222,8 @@ def main():
     args = parser.parse_args()
     manifest = load_manifest(args.manifest)
     if args.command == "crop":
-        print(json.dumps(crop(load_pages(args.inventory), args.id, manifest, args.images, args.output)))
+        pages, _ = load_approved(args.inventory)
+        print(json.dumps(crop(pages, args.id, manifest, args.images, args.output)))
         return
     original = load_pages(args.b2, B2_SHA256)
     result = [group(page, manifest[page["page"]]) for page in original]
