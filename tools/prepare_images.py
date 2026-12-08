@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 import hashlib
 from io import BytesIO
 import json
@@ -172,10 +173,39 @@ def native_jpeg(document, index):
     return xref, document.xref_stream_raw(xref)
 
 
-def process_page(document, number, output, verify):
+@contextmanager
+def checked_master(master):
+    sources = json.loads((ROOT / "sources/manifest.json").read_text(encoding="utf-8"))["inputs"]
+    source = next(item for item in sources if item["path"] == "tajwid-warsh.pdf")
+    expected_sha256 = source["sha256"]
+    if file_sha256(master) != expected_sha256:
+        raise ValueError("MASTER-606 SHA-256 differs from sources/manifest.json")
+    with pymupdf.open(master) as document:
+        if document.page_count != 606:
+            raise ValueError("Expected 606 physical PDF pages")
+        yield document, expected_sha256
+    if file_sha256(master) != expected_sha256:
+        raise ValueError("MASTER-606 changed during processing")
+
+
+def extract_native(master, output):
+    total_bytes = 0
+    with checked_master(master) as (document, _):
+        output.mkdir(parents=True, exist_ok=False)
+        for number in range(1, 605):
+            _, jpeg = native_jpeg(document, number + 1)
+            (output / f"{number:03}.jpg").write_bytes(jpeg)
+            total_bytes += len(jpeg)
+    print(json.dumps({"images_extracted": 604, "native_bytes": total_bytes}))
+
+
+def process_page(document, number, output, verify, check_native=False):
     # Page index 2 is the first Quran image in the pinned 606-page source.
     xref, jpeg = native_jpeg(document, number + 1)
-    jpeg_path = output / "native" / f"{number:03}.jpg"
+    if check_native:
+        jpeg_path = output / "native" / f"{number:03}.jpg"
+        if jpeg_path.read_bytes() != jpeg:
+            raise ValueError("Saved JPEG differs from the PDF's embedded stream")
     png_path = output / "prepared" / f"{number:03}.png"
     with Image.open(BytesIO(jpeg)) as image:
         if image.format != "JPEG" or image.mode != "RGB":
@@ -183,10 +213,7 @@ def process_page(document, number, output, verify):
         rgb = np.asarray(image)
     box, geometry = crop_geometry(number, rgb)
     if not verify:
-        jpeg_path.write_bytes(jpeg)
         apply_crop(rgb, box).save(png_path, compress_level=3)
-    if jpeg_path.read_bytes() != jpeg:
-        raise ValueError("Saved JPEG differs from the PDF's embedded stream")
     pixel_hash = verify_pixels(rgb, box, png_path)
     x0, y0, x1, y1 = box
     retained = (x1 - x0) * (y1 - y0)
@@ -211,30 +238,27 @@ def process_page(document, number, output, verify):
 
 def run(master, output, verify):
     start = perf_counter()
-    sources = json.loads((ROOT / "sources/manifest.json").read_text(encoding="utf-8"))["inputs"]
-    source = next(item for item in sources if item["path"] == "tajwid-warsh.pdf")
-    if file_sha256(master) != source["sha256"]:
-        raise ValueError("MASTER-606 SHA-256 differs from sources/manifest.json")
-    if not verify:
-        (output / "native").mkdir(parents=True, exist_ok=False)
-        (output / "prepared").mkdir(exist_ok=False)
+    native_dir = output / "native"
+    if native_dir.exists() and (
+        not native_dir.is_dir()
+        or {path.name for path in native_dir.iterdir()} != {f"{n:03}.jpg" for n in range(1, 605)}
+    ):
+        raise ValueError("Unexpected files in native")
+    check_native = native_dir.is_dir()
     pages = []
-    with pymupdf.open(master) as document:
-        if document.page_count != 606:
-            raise ValueError("Expected 606 physical PDF pages")
+    with checked_master(master) as (document, master_sha256):
+        if not verify:
+            (output / "prepared").mkdir(parents=True, exist_ok=False)
         for number in range(1, 605):
             try:
-                pages.append(process_page(document, number, output, verify))
+                pages.append(process_page(document, number, output, verify, check_native))
             except ValueError as error:
                 raise ValueError(f"Image {number:03}: {error}") from error
 
     if len({page["native_sha256"] for page in pages}) != len(pages):
         raise ValueError("Repeated native JPEGs")
-    if file_sha256(master) != source["sha256"]:
-        raise ValueError("MASTER-606 changed during processing")
-    for folder, ext in [("native", "jpg"), ("prepared", "png")]:
-        if {path.name for path in (output / folder).iterdir()} != {f"{n:03}.{ext}" for n in range(1, 605)}:
-            raise ValueError(f"Unexpected files in {folder}")
+    if {path.name for path in (output / "prepared").iterdir()} != {f"{n:03}.png" for n in range(1, 605)}:
+        raise ValueError("Unexpected files in prepared")
     summary = {
         "images_verified": len(pages),
         "layouts": dict(Counter(page["layout"] for page in pages)),
@@ -250,7 +274,7 @@ def run(master, output, verify):
         "mission": "ET-V4 — PREPARE-IMAGES-01",
         "format_version": 3,
         "profile": "rectangular RGB interiors",
-        "master_sha256": source["sha256"],
+        "master_sha256": master_sha256,
         "coordinates": "zero-based native pixels, half-open rectangles [left, top, right, bottom)",
         "summary": summary,
         "pages": pages,
@@ -268,10 +292,17 @@ def run(master, output, verify):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--master", type=Path, default=ROOT / "tajwid-warsh.pdf")
-    parser.add_argument("--output", type=Path, required=True)
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--output", type=Path, help="Prepare or verify the rectangular PNGs")
+    destination.add_argument("--extract-native", type=Path, help="Write the original JPEG streams to a separate directory")
     parser.add_argument("--verify", action="store_true", help="Check a previous run without writing files")
     args = parser.parse_args()
-    run(args.master, args.output, args.verify)
+    if args.extract_native is not None:
+        if args.verify:
+            parser.error("--verify requires --output")
+        extract_native(args.master, args.extract_native)
+    else:
+        run(args.master, args.output, args.verify)
 
 
 if __name__ == "__main__":

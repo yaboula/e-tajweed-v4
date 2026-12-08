@@ -1,11 +1,13 @@
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
 
-from tools.prepare_images import apply_crop, crop_geometry, verify_pixels
+from tools.prepare_images import apply_crop, crop_geometry, process_page, sha256, verify_pixels
 
 
 def regular_page(height=1531, footer_offset=-75):
@@ -104,6 +106,30 @@ class ImagePreparationTests(unittest.TestCase):
             cropped.save(path, transparency=(0, 0, 0))
             with self.assertRaisesRegex(ValueError, "Unexpected PNG transparency"):
                 verify_pixels(rgb, box, path)
+
+    def test_preparation_and_verification_use_embedded_jpeg_without_a_mirror(self):
+        source = BytesIO()
+        Image.new("RGB", (6, 6), (50, 90, 130)).save(source, format="JPEG")
+        jpeg = source.getvalue()
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            (output / "prepared").mkdir()
+            with (
+                patch("tools.prepare_images.native_jpeg", return_value=(8, jpeg)),
+                patch("tools.prepare_images.crop_geometry", return_value=((1, 1, 5, 5), {})),
+            ):
+                prepared = process_page(None, 1, output, verify=False)
+                verified = process_page(None, 1, output, verify=True)
+                self.assertEqual(prepared, verified)
+                self.assertEqual(verified["native_sha256"], sha256(jpeg))
+                self.assertFalse((output / "native").exists())
+                (output / "native").mkdir()
+                mirror = output / "native/001.jpg"
+                mirror.write_bytes(jpeg)
+                self.assertEqual(verified, process_page(None, 1, output, verify=True, check_native=True))
+                mirror.write_bytes(b"incorrect")
+                with self.assertRaisesRegex(ValueError, "Saved JPEG differs"):
+                    process_page(None, 1, output, verify=True, check_native=True)
 
 
 if __name__ == "__main__":

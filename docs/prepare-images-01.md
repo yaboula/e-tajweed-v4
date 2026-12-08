@@ -1,5 +1,7 @@
 # ET-V4 — PREPARE-IMAGES-01
 
+Este informe conserva los hallazgos de la prueba con transparencia. La [guía de consolidación](consolidacion-imagenes.md) contiene las rutas y el procedimiento vigentes para el recorte rectangular aprobado.
+
 MASTER-606 contiene una imagen JPEG RGB por página coránica. Se trabajó con las imágenes 001 a 604 de las páginas físicas 3 a 606. Cada JPEG se conserva con los mismos bytes del flujo `/DCTDecode` del PDF. El SHA-256 de MASTER-606 se comprueba antes y después de procesarlo.
 
 ## Geometría medida

@@ -44,19 +44,16 @@ SHA-256 de `manifest.json` igual a `0a4d568f6568441447e79ec94e1babf3fd0bf46c1a6f
 
 Las evidencias privadas incluyen comparativas de las aperturas y páginas normales, ampliaciones de los 11 ajustes, detalles marginales y un atlas de franjas retiradas de las 602 páginas normales. Las dos aperturas tienen comparativas completas. Los registros de geometría conservan las mediciones de límites y la inspección de los trazos más próximos a la leyenda.
 
-En la copia de trabajo que contiene el checkpoint anterior, la revisión se genera en una carpeta separada.
+En la copia de trabajo consolidada, la verificación lee las imágenes aprobadas directamente en la ruta oficial.
 
 ```powershell
 uv sync --locked
 uv run --locked python -m unittest discover -s tests -v
-uv run --locked python -m tools.prepare_images --output generated/prepare-images-01/rectangular/result
-uv run --locked python -m tools.prepare_images --output generated/prepare-images-01/rectangular/result --verify
+uv run --locked python -m tools.prepare_images --output generated/prepare-images-01/result --verify
 ```
 
-## Checkpoints separados
+## Ruta oficial
 
-La rama `codex/prepare-images-01-rectangular` y la carpeta privada `E-TAJWEED V4 / Checkpoints / ET-V4 — PREPARE-IMAGES-01 — Recorte rectangular` identifican la revisión nueva. El índice de esta carpeta fija el commit, los SHA-256, las revisiones en Drive y los destinos de restauración. El [informe anterior](prepare-images-01.md) sigue vinculado al commit `a404daf33ef47eb553c8a8580168328f29d87308` y a su propia carpeta de checkpoint.
-
-Para restaurar la revisión desde otro equipo, recupera el commit del nuevo índice y extrae sus archivos según los destinos registrados. Los ZIP de JPEG y los maestros se reutilizan por referencia y conservan sus hashes. Las dos partes de `tajwid-warsh.pdf` se concatenan en el orden indicado en el índice. En una copia restaurada, la ruta de verificación es `generated/prepare-images-01/result`.
+La [guía de consolidación](consolidacion-imagenes.md) fija la carpeta oficial `E-TAJWEED V4 / Imágenes preparadas` y el procedimiento de restauración. El manifiesto de geometría y los 604 PNG de este informe conservan los mismos SHA-256. El índice del checkpoint enlaza los archivos de datos con el commit vigente.
 
 La investigación de marcadores sigue suspendida.

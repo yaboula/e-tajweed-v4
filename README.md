@@ -58,4 +58,4 @@ La vista autocontenida queda en `generated/fatiha/index.html` junto con el SVG. 
 
 ## Preparación de MASTER-606
 
-El [informe del recorte rectangular](docs/prepare-images-01-rectangular.md) documenta la revisión vigente de las 604 imágenes y su checkpoint privado. El [informe de la revisión anterior](docs/prepare-images-01.md) conserva el criterio con el que se generó aquel checkpoint. El trabajo sobre marcadores sigue suspendido.
+Las 604 imágenes aprobadas están en `generated/prepare-images-01/result/prepared/`. La [guía de consolidación y restauración](docs/consolidacion-imagenes.md) identifica la carpeta oficial de Drive, los maestros y la extracción de JPEG bajo demanda. El [informe del recorte rectangular](docs/prepare-images-01-rectangular.md) documenta la geometría y las excepciones. El trabajo sobre marcadores sigue suspendido.
