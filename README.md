@@ -58,4 +58,8 @@ La vista autocontenida queda en `generated/fatiha/index.html` junto con el SVG. 
 
 ## Preparación de MASTER-606
 
-Las 604 imágenes aprobadas están en `generated/prepare-images-01/result/prepared/`. La [guía de consolidación y restauración](docs/consolidacion-imagenes.md) identifica la carpeta oficial de Drive, los maestros y la extracción de JPEG bajo demanda. El [informe del recorte rectangular](docs/prepare-images-01-rectangular.md) documenta la geometría y las excepciones. El trabajo sobre marcadores sigue suspendido.
+Las 604 imágenes aprobadas están en `generated/prepare-images-01/result/prepared/`. La [guía de consolidación y restauración](docs/consolidacion-imagenes.md) identifica la carpeta oficial de Drive, los maestros y la extracción de JPEG bajo demanda. El [informe del recorte rectangular](docs/prepare-images-01-rectangular.md) documenta la geometría y las excepciones.
+
+## Localización de marcadores de aleya
+
+La misión AYAH-MARKER-DETECTION-01 dispone de un detector por imagen o por lote, una comprobación de coordenadas y un visor de revisión con los PNG oficiales. El [informe de la misión](docs/ayah-marker-detection-01.md) describe la reproducción, las métricas y los casos pendientes de aprobación.

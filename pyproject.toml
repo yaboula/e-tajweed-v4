@@ -13,3 +13,8 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+ayah-markers = [
+    "opencv-python-headless==4.13.0.92",
+]
