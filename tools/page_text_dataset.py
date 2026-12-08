@@ -236,7 +236,7 @@ def original_page_audit(sources, observed):
             "differences": differences}
 
 
-def verify_pages(root, sources, images, schema):
+def verify_pages(root, sources, images, schema, *, validate_page=None):
     validator = Draft202012Validator(schema, format_checker=None)
     expected = expected_locations(sources)
     disk_names = {path.name for path in (root / "pages").iterdir() if path.is_file()}
@@ -286,6 +286,8 @@ def verify_pages(root, sources, images, schema):
                 "id": verse_id, "span_unicode": span, "kind": kind,
                 "numbered_marker_id": marker["id"] if marker else None,
             })
+        if validate_page is not None:
+            validate_page(page, entry)
         page_index.append({"page": n, "pdf_page": page["pdf_page"], "file": page_path(n),
                            "image_sha256": entry["prepared_sha256"], "fragments": index_fragments})
 
