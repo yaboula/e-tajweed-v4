@@ -8,94 +8,102 @@ from PIL import Image
 from tools.prepare_images import apply_crop, crop_geometry, verify_pixels
 
 
-def regular_page(height, footer_offset, left_header=(108, 298), right_legend_shift=0):
+def regular_page(height=1531, footer_offset=-75):
     rgb = np.full((height, 1000, 3), 255, dtype=np.uint8)
     green = (0, 145, 44)
-    rgb[:2, left_header[0]:left_header[1]] = green
+    rgb[:2, 108:298] = green
     rgb[:2, 702:892] = green
     rgb[footer_offset, 27:458] = green
-    rgb[footer_offset, 542:973 + right_legend_shift] = green
-    for left in (27, 456, 542, 971 + right_legend_shift):
-        rgb[height + footer_offset + 1:height - 1, left:left + 2] = green
+    rgb[footer_offset, 542:973] = green
     return rgb
 
 
 class ImagePreparationTests(unittest.TestCase):
     def test_openings_use_a_rectangular_crop(self):
-        rgb = np.zeros((1531, 1000, 3), dtype=np.uint8)
+        rgb = np.full((1531, 1000, 3), 255, dtype=np.uint8)
+        rgb[1232:, 184:817] = (0, 145, 44)
         for number in (1, 2):
-            box, holes, _ = crop_geometry(number, rgb)
-            self.assertEqual(box, (184, 181, 817, 1349))
-            self.assertEqual(holes, [])
-            self.assertEqual(apply_crop(rgb, box, holes).size, (633, 1168))
+            box, _ = crop_geometry(number, rgb)
+            self.assertEqual(box, (184, 181, 817, 1232))
+            cropped = apply_crop(rgb, box)
+            self.assertEqual(cropped.size, (633, 1051))
+            self.assertEqual(cropped.mode, "RGB")
+            self.assertEqual(cropped.getpixel((0, 1050)), (255, 255, 255))
 
-    def test_taller_page_retains_extended_headers_and_footer(self):
-        rgb = regular_page(1533, -75, (108, 578))
-        box, holes, _ = crop_geometry(426, rgb)
-        rgba = np.asarray(apply_crop(rgb, box, holes))
-        self.assertEqual(rgba.shape, (1533, 953, 4))
-        self.assertEqual(rgba[24, 570 - 24, 3], 255)
-        self.assertEqual(rgba[24, 580 - 24, 3], 0)
-        self.assertEqual(rgba[24, 705 - 24, 3], 255)
-        self.assertEqual(rgba[-69, 92 - 24, 3], 255)
-        self.assertEqual(rgba[-69, 500 - 24, 3], 0)
-        self.assertEqual(rgba[-22, 500 - 24, 3], 255)
+    def test_regular_crop_is_shared_by_the_native_heights_and_footer_offsets(self):
+        for number, height, footer_offset in [(3, 1531, -77), (4, 1531, -75), (426, 1533, -75), (583, 1531, -74)]:
+            with self.subTest(page=number):
+                rgb = regular_page(height, footer_offset)
+                rgb[49, 80] = (40, 100, 145)
+                box, _ = crop_geometry(number, rgb)
+                cropped = apply_crop(rgb, box)
+                self.assertEqual(box, (30, 48, 970, 1452))
+                self.assertEqual(cropped.size, (940, 1404))
+                self.assertEqual(cropped.getpixel((50, 1)), (40, 100, 145))
 
-    def test_right_note_is_kept_up_to_the_native_edge(self):
-        rgb = regular_page(1531, -75)
+    def test_upper_overrides_exclude_the_lowest_exterior_row(self):
+        rgb = regular_page()
+        rgb[48, 300:700] = (150, 210, 178)
+        for number in (187, 250):
+            box, _ = crop_geometry(number, rgb)
+            self.assertEqual(box[1], 49)
+            self.assertEqual(apply_crop(rgb, box).getpixel((290, 0)), (255, 255, 255))
+
+    def test_lower_override_keeps_the_stroke_above_the_legend_contact(self):
+        rgb = regular_page()
+        rgb[1455, 28:458] = (175, 229, 198)
+        rgb[1455, 542:973] = (175, 229, 198)
+        rgb[1452:1456, 102] = (50, 75, 58)
+        box, geometry = crop_geometry(6, rgb)
+        self.assertEqual(box, (30, 48, 970, 1455))
+        self.assertEqual(geometry["first_visible_legend_row"], 1455)
+        self.assertEqual(geometry["legend_contact"]["excluded_contact_region"][1], 1455)
+        cropped = apply_crop(rgb, box)
+        self.assertEqual(cropped.getpixel((72, cropped.height - 1)), (50, 75, 58))
+
+    def test_crop_rejects_a_legend_entering_the_interior(self):
+        rgb = regular_page()
+        rgb[1454, 28:458] = (175, 229, 198)
+        rgb[1454, 542:973] = (175, 229, 198)
+        with self.assertRaisesRegex(ValueError, "Crop enters the legend"):
+            crop_geometry(6, rgb)
+
+    def test_marginal_regions_are_excluded_and_recorded(self):
+        rgb = regular_page()
         rgb[231:304, 980:] = (42, 0, 67)
-        box, holes, _ = crop_geometry(77, rgb)
-        rgba = np.asarray(apply_crop(rgb, box, holes))
-        self.assertEqual(box, (24, 0, 1000, 1531))
-        np.testing.assert_array_equal(rgba[231:304, -20:, :3], rgb[231:304, 980:])
-        self.assertTrue((rgba[231:304, -20:, 3] == 255).all())
-        self.assertEqual(rgba[226, -1, 3], 0)
-        self.assertEqual(rgba[307, -1, 3], 0)
+        rgb[5:13, 993:] = (42, 0, 67)
+        for number in (77, 315, 565):
+            box, geometry = crop_geometry(number, rgb)
+            region = geometry["marginal_exclusion"]["native_region"]
+            self.assertGreaterEqual(region[0], box[2])
+            self.assertFalse((np.asarray(apply_crop(rgb, box)) == (42, 0, 67)).all(axis=2).any())
 
-    def test_unexpected_footer_position_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "Footer rule"):
-            crop_geometry(3, regular_page(1531, -75))
-
-    def test_right_legend_rule_and_its_faint_edge_survive_the_crop(self):
-        rgb = regular_page(1531, -75, right_legend_shift=2)
-        rgb[-42:-2, 975] = (193, 230, 219)
-        box, holes, geometry = crop_geometry(70, rgb)
-        rgba = np.asarray(apply_crop(rgb, box, holes))
-        self.assertEqual(geometry["footer_legend_bounds_x"][-1], 977)
-        np.testing.assert_array_equal(rgba[-42:-2, 973 - 24:976 - 24, :3], rgb[-42:-2, 973:976])
-        self.assertTrue((rgba[-42:-2, 973 - 24:976 - 24, 3] == 255).all())
-        self.assertEqual(rgba[200, 974 - 24, 3], 0)
-
-    def test_unidentified_fragment_is_preserved_instead_of_cut(self):
-        rgb = regular_page(1531, -75)
-        rgb[5:13, 993:] = (42, 42, 42)
-        box, holes, _ = crop_geometry(565, rgb)
-        rgba = np.asarray(apply_crop(rgb, box, holes))
-        self.assertEqual(box, (24, 0, 1000, 1531))
-        np.testing.assert_array_equal(rgba[5:13, -7:, :3], rgb[5:13, 993:])
-        self.assertTrue((rgba[5:13, -7:, 3] == 255).all())
-        self.assertEqual(rgba[16, 985 - 24, 3], 0)
-        self.assertEqual(rgba[17, -1, 3], 0)
-
-    def test_png_verification_rejects_a_changed_pixel_or_mask(self):
+    def test_png_verification_rejects_a_changed_pixel(self):
         rgb = np.arange(60, dtype=np.uint8).reshape((4, 5, 3))
         box = (1, 1, 5, 4)
-        holes = [(2, 1, 3, 2)]
         with TemporaryDirectory() as directory:
             path = Path(directory) / "page.png"
-            cropped = apply_crop(rgb, box, holes)
+            cropped = apply_crop(rgb, box)
             cropped.save(path)
-            keep, _ = verify_pixels(rgb, box, holes, path)
-            self.assertEqual(int(keep.sum()), 11)
-            cropped.putpixel((0, 0), (0, 0, 0, 255))
+            np.testing.assert_array_equal(np.asarray(cropped), rgb[1:4, 1:5])
+            self.assertEqual(len(verify_pixels(rgb, box, path)), 64)
+            cropped.putpixel((0, 0), (0, 0, 0))
             cropped.save(path)
             with self.assertRaisesRegex(ValueError, "retained RGB pixel"):
-                verify_pixels(rgb, box, holes, path)
-            cropped = apply_crop(rgb, box, holes)
-            cropped.putpixel((1, 0), (0, 0, 0, 255))
-            cropped.save(path)
-            with self.assertRaisesRegex(ValueError, "transparent pixels"):
-                verify_pixels(rgb, box, holes, path)
+                verify_pixels(rgb, box, path)
+
+    def test_png_verification_rejects_alpha_and_transparency_keys(self):
+        rgb = np.zeros((4, 5, 3), dtype=np.uint8)
+        box = (1, 1, 5, 4)
+        cropped = apply_crop(rgb, box)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "page.png"
+            cropped.convert("RGBA").save(path)
+            with self.assertRaisesRegex(ValueError, "Expected an RGB PNG"):
+                verify_pixels(rgb, box, path)
+            cropped.save(path, transparency=(0, 0, 0))
+            with self.assertRaisesRegex(ValueError, "Unexpected PNG transparency"):
+                verify_pixels(rgb, box, path)
 
 
 if __name__ == "__main__":

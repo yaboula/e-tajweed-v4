@@ -58,4 +58,4 @@ La vista autocontenida queda en `generated/fatiha/index.html` junto con el SVG. 
 
 ## Preparación de MASTER-606
 
-El [informe y protocolo PREPARE-IMAGES-01](docs/prepare-images-01.md) documenta la extracción de las 604 imágenes, las geometrías de recorte, su verificación y la recuperación del checkpoint privado. El trabajo sobre marcadores queda suspendido mientras el propietario revisa esta entrega.
+El [informe del recorte rectangular](docs/prepare-images-01-rectangular.md) documenta la revisión vigente de las 604 imágenes y su checkpoint privado. El [informe de la revisión anterior](docs/prepare-images-01.md) conserva el criterio con el que se generó aquel checkpoint. El trabajo sobre marcadores sigue suspendido.

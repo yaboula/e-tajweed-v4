@@ -1,4 +1,4 @@
-"""Extract the native MASTER-606 JPEGs and remove their exterior frame."""
+"""Extract the native MASTER-606 JPEGs and crop their rectangular interiors."""
 
 import argparse
 from collections import Counter
@@ -14,13 +14,23 @@ import pymupdf
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OPENING_BOX = (184, 181, 817, 1349)
+OPENING_BOX = (184, 181, 817, 1232)
+REGULAR_BOX = (30, 48, 970, 1452)
 TALL_PAGES = {426, 562}
-RIGHT_NOTES = {77, 315}
-TOP_RIGHT_FRAGMENT = 565
-HEADER_END = 48
-BODY_LEFT, BODY_RIGHT = 30, 970
-REGULAR_LEFT, REGULAR_RIGHT = 24, 977
+TOP_OVERRIDES = {187: 49, 250: 49}
+BOTTOM_OVERRIDES = {
+    6: 1455, 26: 1455, 422: 1454, 461: 1455, 462: 1455,
+    509: 1455, 553: 1454, 556: 1454, 560: 1455,
+}
+MARGINAL_EXCLUSIONS = {
+    77: ("right-margin note", (970, 227, 1000, 307)),
+    315: ("right-margin note", (970, 227, 1000, 307)),
+    565: ("unidentified top-right fragment", (986, 0, 1000, 17)),
+}
+LEGEND_CONTACTS = {
+    6: (100, 1455, 106, 1457),
+    461: (351, 1455, 357, 1458),
+}
 
 
 def sha256(data):
@@ -43,23 +53,16 @@ def header_spans(rgb):
     return [(int(run[0]), int(run[-1]) + 1) for run in runs if run.size and run[-1] - run[0] > 100]
 
 
-def legend_bounds(rgb, footer_y):
-    # Below the ornament, these four narrow windows contain the legend's vertical rules.
-    red, green, blue = rgb[footer_y + 34:footer_y + 69].astype(np.int16).transpose(2, 0, 1)
-    strong = ((green - red > 55) & (green - blue > 30) & (red < 140)).mean(axis=0)
-    faint = ((green - red > 20) & (green - blue > 8)).mean(axis=0)
-    guards = []
-    for left, right in ((20, 34), (450, 469), (530, 552), (963, 983)):
-        columns = np.flatnonzero(strong[left:right] > 0.6) + left
-        pale_columns = np.flatnonzero(faint[left:right] > 0.7) + left
-        if not columns.size or not pale_columns.size:
-            raise ValueError(f"Expected a legend rule in x=[{left}, {right})")
-        start, end = int(columns[0]) - 2, int(columns[-1]) + 3
-        if pale_columns[0] < start or pale_columns[-1] >= end:
-            raise ValueError("A legend rule extends beyond its guard")
-        guards.append((start, end))
-    first, inner_left, inner_right, last = guards
-    return first[0], inner_left[1], inner_right[0], last[1]
+def visible_legend_row(rgb, footer_y):
+    # Measure the horizontal stroke across both boxes, away from the page number.
+    start = footer_y - 9
+    band = rgb[start:footer_y + 1, 65:925].astype(np.int16)
+    red, green, blue = band.transpose(2, 0, 1)
+    visible = (green - red > 20) & (green - blue > 8)
+    rows = np.flatnonzero((visible[:, :350].sum(axis=1) > 240) & (visible[:, 510:].sum(axis=1) > 235))
+    if not rows.size:
+        raise ValueError("Legend stroke is missing")
+    return start + int(rows[0])
 
 
 def crop_geometry(number, rgb):
@@ -68,7 +71,11 @@ def crop_geometry(number, rgb):
     if (width, height) != (1000, expected_height):
         raise ValueError(f"Unexpected native dimensions: {width} x {height}")
     if number in (1, 2):
-        return OPENING_BOX, [], {"layout": "opening", "exceptions": ["rectangular opening"]}
+        return OPENING_BOX, {
+            "layout": "opening",
+            "excluded_components": ["outer frame", "tajweed legend"],
+            "exceptions": ["opening frame and legend"],
+        }
 
     spans = header_spans(rgb)
     if len(spans) != 2:
@@ -85,104 +92,66 @@ def crop_geometry(number, rgb):
     if not rule_rows.size or int(rule_rows[0]) - 90 != expected_offset:
         raise ValueError("Footer rule outside measured limits")
     footer_y = height + expected_offset
-    foot_left, foot_center_left, foot_center_right, foot_right = legend_bounds(rgb, footer_y)
-    x0 = REGULAR_LEFT
-    x1 = width if number in RIGHT_NOTES or number == TOP_RIGHT_FRAGMENT else REGULAR_RIGHT
-    if not (x0 <= foot_left < foot_center_left < foot_center_right < foot_right <= x1):
-        raise ValueError("A legend outline extends outside the crop")
+    first_legend = visible_legend_row(rgb, footer_y)
+    x0, default_top, x1, default_bottom = REGULAR_BOX
+    top = TOP_OVERRIDES.get(number, default_top)
+    bottom = BOTTOM_OVERRIDES.get(number, default_bottom)
+    if bottom > first_legend:
+        raise ValueError(f"Crop enters the legend at y={first_legend}")
+
     exceptions = []
     if number in TALL_PAGES:
         exceptions.append("1533 px native height")
     if expected_offset != -75:
         exceptions.append("shifted footer rule")
-    if left1 - left0 > 200:
-        exceptions.append("extended header panels")
-    if foot_right == REGULAR_RIGHT:
-        exceptions.append("right legend reaches widened crop boundary")
+    if top != default_top:
+        exceptions.append("exterior heading extends one row lower")
+    if bottom != default_bottom:
+        exceptions.append("interior stroke extends below the common crop")
 
-    transparent = [
-        (x0, 0, left0 - 2, HEADER_END),
-        (left1 + 2, 0, right0 - 2, HEADER_END),
-        (x0, HEADER_END, BODY_LEFT, footer_y - 2),
-        (foot_center_left, footer_y - 2, foot_center_right, footer_y + 30),
-    ]
-    if number == TOP_RIGHT_FRAGMENT:
-        transparent.extend([(right1 + 2, 0, 986, HEADER_END), (986, 17, x1, HEADER_END)])
-        exceptions.append("unidentified top-right fragment preserved")
-    else:
-        transparent.append((right1 + 2, 0, x1, HEADER_END))
-
-    if number in RIGHT_NOTES:
-        # The source cuts these notes at its right edge. Preserve every available pixel.
-        note_start, note_end = 227, 307
-        if np.count_nonzero(rgb[231:304, 980:].max(axis=2) < 90) < 50:
-            raise ValueError("Expected right-margin note is missing")
-        transparent.extend([
-            (BODY_RIGHT, HEADER_END, x1, note_start),
-            (BODY_RIGHT, note_end, x1, footer_y - 2),
-        ])
-        exceptions.append("right-margin note extends to native boundary")
-    else:
-        transparent.append((BODY_RIGHT, HEADER_END, x1, footer_y - 2))
-    if foot_left > x0:
-        transparent.append((x0, footer_y - 2, foot_left, height))
-    if foot_right < x1:
-        transparent.append((foot_right, footer_y - 2, x1, height))
-
-    return (x0, 0, x1, height), transparent, {
+    geometry = {
         "layout": "regular",
         "header_spans_x": spans,
         "footer_rule_y": footer_y,
-        "footer_legend_bounds_x": [foot_left, foot_center_left, foot_center_right, foot_right],
+        "first_visible_legend_row": first_legend,
+        "excluded_components": ["outer frame", "outer heading", "tajweed legend", "exterior page number"],
         "exceptions": exceptions,
     }
+    if number in MARGINAL_EXCLUSIONS:
+        kind, region = MARGINAL_EXCLUSIONS[number]
+        geometry["marginal_exclusion"] = {"kind": kind, "native_region": region}
+    if number in LEGEND_CONTACTS:
+        geometry["legend_contact"] = {
+            "kind": "interior stroke joins the exterior legend rule",
+            "excluded_contact_region": LEGEND_CONTACTS[number],
+        }
+    return (x0, top, x1, bottom), geometry
 
 
-def apply_crop(rgb, box, transparent):
+def crop_pixels(rgb, box):
     x0, y0, x1, y1 = box
-    source = rgb[y0:y1, x0:x1]
-    if not transparent:
-        return Image.fromarray(source)
-
-    rgba = np.empty((*source.shape[:2], 4), dtype=np.uint8)
-    rgba[:, :, :3] = source
-    rgba[:, :, 3] = 255
-    for left, top, right, bottom in transparent:
-        rgba[top - y0:bottom - y0, left - x0:right - x0] = 0
-    return Image.fromarray(rgba)
+    height, width = rgb.shape[:2]
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        raise ValueError(f"Crop outside native image: {box}")
+    return rgb[y0:y1, x0:x1]
 
 
-def verify_pixels(rgb, box, transparent, png_path):
-    x0, y0, x1, y1 = box
-    keep = np.zeros(rgb.shape[:2], dtype=bool)
-    keep[y0:y1, x0:x1] = True
-    for left, top, right, bottom in transparent:
-        if not (x0 <= left < right <= x1 and y0 <= top < bottom <= y1):
-            raise ValueError(f"Transparency box outside crop: {(left, top, right, bottom)}")
-        keep[top:bottom, left:right] = False
+def apply_crop(rgb, box):
+    return Image.fromarray(crop_pixels(rgb, box))
+
+
+def verify_pixels(rgb, box, png_path):
+    source = crop_pixels(rgb, box)
     with Image.open(png_path) as png:
-        expected_mode = "RGBA" if transparent else "RGB"
-        if png.format != "PNG" or png.mode != expected_mode or png.size != (x1 - x0, y1 - y0):
-            raise ValueError("Incorrect PNG format, mode or dimensions")
+        height, width = source.shape[:2]
+        if png.format != "PNG" or png.mode != "RGB" or png.size != (width, height):
+            raise ValueError("Expected an RGB PNG with the exact crop dimensions")
+        if "transparency" in png.info:
+            raise ValueError("Unexpected PNG transparency")
         saved = np.asarray(png)
-    in_crop = keep[y0:y1, x0:x1]
-    if transparent and (not np.array_equal(saved[:, :, 3], in_crop * 255) or saved[~in_crop].any()):
-        raise ValueError("Incorrect transparent pixels")
-    retained = rgb[keep]
-    if not np.array_equal(retained, saved[:, :, :3][in_crop]):
+    if not np.array_equal(source, saved):
         raise ValueError("A retained RGB pixel differs from the native JPEG")
-    return keep, sha256(retained.tobytes())
-
-
-def inspect_removed(rgb, keep):
-    removed = rgb[~keep].astype(np.int16)
-    red, green, blue = removed.T
-    colored = ((red > green + 19) | (blue > green + 19)) & (removed.min(axis=1) < 187)
-    neutral_dark = (removed.max(axis=1) < 110) & ~((green - red > 17) & (green - blue > 7))
-    suspicious = colored | neutral_dark
-    flat = np.flatnonzero(~keep)[suspicious]
-    rows, cols = np.unravel_index(flat, keep.shape)
-    return [[int(x), int(y)] for x, y in zip(cols, rows)]
+    return sha256(source.tobytes())
 
 
 def native_jpeg(document, index):
@@ -212,19 +181,15 @@ def process_page(document, number, output, verify):
         if image.format != "JPEG" or image.mode != "RGB":
             raise ValueError("Native stream does not decode as RGB JPEG")
         rgb = np.asarray(image)
-    box, transparent, geometry = crop_geometry(number, rgb)
+    box, geometry = crop_geometry(number, rgb)
     if not verify:
         jpeg_path.write_bytes(jpeg)
-        apply_crop(rgb, box, transparent).save(png_path, compress_level=3)
+        apply_crop(rgb, box).save(png_path, compress_level=3)
     if jpeg_path.read_bytes() != jpeg:
         raise ValueError("Saved JPEG differs from the PDF's embedded stream")
-    keep, pixel_hash = verify_pixels(rgb, box, transparent, png_path)
-    outside_candidates = []
-    if geometry["layout"] == "regular":
-        outside_candidates = inspect_removed(rgb, keep)
-        if len(outside_candidates) > 8:
-            raise ValueError(f"Unexpected pixels at the proposed cut: {outside_candidates[:12]}")
+    pixel_hash = verify_pixels(rgb, box, png_path)
     x0, y0, x1, y1 = box
+    retained = (x1 - x0) * (y1 - y0)
     return {
         "image": number,
         "pdf_page": number + 2,
@@ -233,14 +198,13 @@ def process_page(document, number, output, verify):
         "native_sha256": sha256(jpeg),
         "native_bytes": len(jpeg),
         "crop_box": list(box),
-        "transparent_boxes": [list(rect) for rect in transparent],
         "prepared_size": [x1 - x0, y1 - y0],
+        "prepared_mode": "RGB",
         "prepared_sha256": file_sha256(png_path),
         "prepared_bytes": png_path.stat().st_size,
-        "retained_pixels": int(keep.sum()),
-        "removed_pixels": int(keep.size - keep.sum()),
+        "retained_pixels": retained,
+        "removed_pixels": rgb.shape[0] * rgb.shape[1] - retained,
         "retained_rgb_sha256": pixel_hash,
-        "removed_pixel_review_points": outside_candidates,
         **geometry,
     }
 
@@ -278,11 +242,14 @@ def run(master, output, verify):
         "prepared_bytes": sum(page["prepared_bytes"] for page in pages),
         "retained_pixels": sum(page["retained_pixels"] for page in pages),
         "removed_pixels": sum(page["removed_pixels"] for page in pages),
-        "removed_pixel_review_points": sum(len(page["removed_pixel_review_points"]) for page in pages),
+        "common_crop_images": sum(tuple(page["crop_box"]) == REGULAR_BOX for page in pages),
+        "marginal_exclusions": sum("marginal_exclusion" in page for page in pages),
+        "legend_contacts": sum("legend_contact" in page for page in pages),
     }
     report = {
         "mission": "ET-V4 — PREPARE-IMAGES-01",
-        "format_version": 2,
+        "format_version": 3,
+        "profile": "rectangular RGB interiors",
         "master_sha256": source["sha256"],
         "coordinates": "zero-based native pixels, half-open rectangles [left, top, right, bottom)",
         "summary": summary,
