@@ -67,3 +67,5 @@ La misión AYAH-MARKER-DETECTION-01 dispone de un detector por imagen o por lote
 El propietario aceptó el detector como entrada operativa para AYAH-MARKER-NUMBER-RECOGNITION-01. El [informe de reconocimiento](docs/ayah-marker-number-recognition-01.md) documenta la lectura de los números impresos, el orden por filas y las comprobaciones frente al corpus.
 
 El propietario aprobó el reconocimiento como entrada para AYAH-PAGE-CONTINUATION-01. El [informe de continuidades](docs/ayah-page-continuation-01.md) registra el examen de los 603 límites, las cuatro divisiones y la convención Unicode.
+
+El propietario aprobó los cuatro cortes. [PAGE-TEXT-DATASET-01](docs/page-text-dataset-01.md) reúne la colección textual operativa de MASTER-606, su mapa por páginas, el esquema y el procedimiento de verificación.
