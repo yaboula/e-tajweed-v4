@@ -42,4 +42,4 @@ uv run --locked python -m tools.prepare_images --output generated/prepare-images
 
 El paquete de estado previo se trasladó antes de retirar la carpeta anterior. Los 604 JPEG se recuperan del maestro. Los PNG con transparencia, los ZIP de JPEG y las copias temporales de generación y restauración se retiraron de las rutas activas. La evidencia conserva las comparativas del recorte aprobado, el atlas de franjas retiradas, las mediciones de límites y cinco registros históricos de la investigación del marco, incluido el manifiesto de la prueba con transparencia. Los informes y las decisiones anteriores siguen en el historial de Git.
 
-La investigación de marcadores sigue suspendida.
+El [informe de cierre de la preparación](input-data-integrity-close-01.md) enlaza la verificación final de estas imágenes y la colección textual que las utiliza.

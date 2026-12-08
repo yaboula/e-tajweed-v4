@@ -46,9 +46,9 @@ El esquema `et-v4-page-text/1` está versionado y se incluye en el paquete. Los 
 
 La verificación lee los archivos escritos y compara sus intervalos, textos, referencias, editorial y orden con las fuentes aprobadas. Además de recomponer cada aleya, coteja el censo de puntos de código y los bytes de cada fragmento. Los hashes del manifiesto se calculan sobre los archivos UTF-8 con saltos LF. La generación a partir de las mismas entradas produce los mismos bytes.
 
-## Operación y restauración
+## Restauración histórica de la v1
 
-La colección canónica en Drive es `E-TAJWEED V4 / Corpus textual por páginas / dataset-textual.zip`. Se extrae a `generated/page-text-dataset-01/dataset/` desde la raíz de la copia de trabajo. El checkpoint privado de PAGE-TEXT-DATASET-01 enlaza esta única colección y las fuentes preexistentes.
+La v1 se conserva como `dataset-textual-v1.zip` en el checkpoint privado de PAGE-TEXT-DATASET-01, con el mismo identificador de Drive que tenía al publicarse. Para reproducir esta entrega histórica, extraer el ZIP en el directorio indicado en `--dataset`. La colección operativa y su restauración figuran en el [informe de cierre](input-data-integrity-close-01.md).
 
 - `pagination.json` es el mapa definitivo. Indexa las páginas en orden y sus fragmentos por ID global, intervalo y marcador.
 - `pagination-differences.json` conserva la relación de las 58 diferencias con el valor original del campo `page`.
@@ -61,8 +61,8 @@ Restaurar las imágenes y el manifiesto de PREPARE-IMAGES-01, `recognition.json`
 ```powershell
 uv sync --locked --group ayah-markers
 uv run --locked --group ayah-markers python -m unittest discover -s tests
-uv run --locked --group ayah-markers python -m tools.page_text_dataset verify
-uv run --locked --group ayah-markers python -m tools.page_text_dataset generate --dataset generated/page-text-dataset-01/reproducido
+uv run --locked --group ayah-markers python -m tools.page_text_dataset verify --dataset generated/page-text-dataset-01/history/dataset
+uv run --locked --group ayah-markers python -m tools.page_text_dataset generate --dataset generated/page-text-dataset-01/history/reproducido
 ```
 
-La generación escribe en un directorio temporal, comprueba los 604 JSON y publica el directorio completo en el destino indicado. El destino de generación debe ser nuevo. El comando `verify` comprueba la colección extraída en su ruta oficial y admite también `--dataset` para otra restauración.
+La generación escribe en un directorio temporal, comprueba los 604 JSON y publica el directorio completo en el destino indicado. El destino de generación debe ser nuevo. El comando `verify` comprueba la colección histórica indicada en `--dataset`.

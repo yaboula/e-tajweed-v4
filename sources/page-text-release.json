@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "date": "2026-12-08",
+  "status": "preparation_closed",
+  "active": {
+    "schema_version": "et-v4-page-text/2",
+    "content_commit": "a3c92b79164c1b7fb89d9965cbb4fcf36ab89d92",
+    "drive_path": "E-TAJWEED V4 / Corpus textual por páginas / dataset-textual-v2.zip",
+    "restore_to": "generated/input-data-integrity-resolution-01/dataset/",
+    "archive_bytes": 1421476,
+    "archive_sha256": "8763221a9da9b5d48ed0a448b4244a79d4a50f73933f3ec5522760e2685cffe8",
+    "archive_members": 610,
+    "manifest_sha256": "6ebb00288cb0dda3ed0326586a653cb26e3df68ba9b0360f792ee4ba0dc0cda5",
+    "schema_sha256": "dd34b4f714f70aa6672b70ec7a5af0e0fad5deabe149300e12157947cae0d534",
+    "consumption_contract_sha256": "a4b5dd6148e47eba73991b746eec6669c4e5495889c0cc2db9dd1be62244294a"
+  },
+  "history": {
+    "schema_version": "et-v4-page-text/1",
+    "content_commit": "4c981c3b6a9c95185bcc3a57e35a145c7c4d7610",
+    "drive_path": "E-TAJWEED V4 / Checkpoints / ET-V4 — PAGE-TEXT-DATASET-01 / dataset-textual-v1.zip",
+    "archive_sha256": "7e407992f202d772b1ac0354012735ee1227b8dd86f5ca57314bc07e35676d03",
+    "manifest_sha256": "8738963295b3c693fe6531622b214390d2194fe9d41a845318e5204774dc929c"
+  },
+  "review": {
+    "original_audit_commit": "b5c09cb1dbad784d5d2dbffd0ab2168fa75db53f",
+    "prepared_image_manifest_sha256": "0a4d568f6568441447e79ec94e1babf3fd0bf46c1a6f80d002fb7aaaa842f189",
+    "report": "docs/input-data-integrity-close-01.md",
+    "checkpoint_drive_path": "E-TAJWEED V4 / Checkpoints / ET-V4 — INPUT-DATA-INTEGRITY-AUDIT-01 — CIERRE / checkpoint-cierre.json"
+  }
+}

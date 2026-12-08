@@ -68,6 +68,8 @@ El propietario aceptó el detector como entrada operativa para AYAH-MARKER-NUMBE
 
 El propietario aprobó el reconocimiento como entrada para AYAH-PAGE-CONTINUATION-01. El [informe de continuidades](docs/ayah-page-continuation-01.md) registra el examen de los 603 límites, las cuatro divisiones y la convención Unicode.
 
-El propietario aprobó los cuatro cortes. [PAGE-TEXT-DATASET-01](docs/page-text-dataset-01.md) reúne la colección textual operativa de MASTER-606, su mapa por páginas, el esquema y el procedimiento de verificación.
+El propietario aprobó los cuatro cortes. [PAGE-TEXT-DATASET-01](docs/page-text-dataset-01.md) documenta la primera edición de la colección textual de MASTER-606 y su mapa de paginación.
 
-La [resolución de los hallazgos de integridad](docs/input-data-integrity-resolution-01.md) documenta la colección candidata `et-v4-page-text/2` y su procedimiento de revisión.
+## Colección textual operativa
+
+`et-v4-page-text/2` es la única colección textual operativa de MASTER-606. El [informe de cierre](docs/input-data-integrity-close-01.md) registra las comprobaciones y la restauración. El [manifiesto operativo](sources/page-text-release.json) identifica la colección vigente y su antecedente histórico. El [contrato de consumo](docs/page-text-consumption-v2.md) fija las reglas de índices Unicode, numeración y elementos editoriales.

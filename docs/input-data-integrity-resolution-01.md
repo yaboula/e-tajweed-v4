@@ -1,6 +1,6 @@
 # ET-V4 · INPUT-DATA-INTEGRITY-RESOLUTION-01
 
-**Entrega técnica candidata.** La aceptación queda pendiente de la revisión del auditor independiente. La base operativa es `4c981c3b6a9c95185bcc3a57e35a145c7c4d7610`. La revisión independiente de referencia es `b5c09cb1dbad784d5d2dbffd0ab2168fa75db53f`.
+Este informe registra la entrega técnica de la candidatura. El [informe de cierre definitivo](input-data-integrity-close-01.md) registra su aceptación y las rutas vigentes. La base comparada en esta entrega es `4c981c3b6a9c95185bcc3a57e35a145c7c4d7610`. La revisión independiente de referencia es `b5c09cb1dbad784d5d2dbffd0ab2168fa75db53f`.
 
 | Hallazgo | Tratamiento | Comprobación |
 | --- | --- | --- |
