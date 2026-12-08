@@ -77,3 +77,7 @@ El propietario aprobó los cuatro cortes. [PAGE-TEXT-DATASET-01](docs/page-text-
 ## Paleta de MASTER-606
 
 El [catálogo operativo](catalogs/palette.json) identifica los nueve colores confirmados del texto coránico. El [informe cromático](docs/color-palette-01.md) registra el barrido de los 604 PNG, las muestras y el uso de la herramienta de reconocimiento y comprobación.
+
+## Segmentación experimental por renglones
+
+La [primera prueba de cortes horizontales](docs/line-segmentation-01.md) documenta la página 003, las coordenadas y la verificación de los recortes.
