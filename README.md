@@ -83,3 +83,5 @@ El [catálogo operativo](catalogs/palette.json) identifica los nueve colores con
 La [primera prueba de cortes horizontales](docs/line-segmentation-01.md) documenta la página 003, las coordenadas y la verificación de los recortes.
 
 La [validación global de cortes rectos](docs/line-segmentation-02.md) documenta el barrido de las 604 páginas, los conflictos detectados y su revisión visual selectiva.
+
+La [prueba de agrupación B2](docs/line-segmentation-03.md) verifica la unión de bandas a partir del inventario y examina bloques de distintos tamaños.
