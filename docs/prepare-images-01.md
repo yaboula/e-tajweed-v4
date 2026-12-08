@@ -16,34 +16,38 @@ Las 602 páginas normales tienen la cabecera dentro de la franja ornamental supe
 | Últimas filas de la franja superior, fuera de los paneles | Se usa el límite exclusivo fijo `y = 48` y un margen de 2 px alrededor de los paneles |
 | Inicio de la regla superior de la leyenda | `alto − 75` en 600 páginas, `alto − 77` en 003 y `alto − 74` en 583 |
 | Ornamentación de la abertura central del pie | Banda medida de hasta 28 filas desde la regla. El corte incluye un margen hasta la fila exclusiva `regla + 30` |
+| Cuatro líneas verticales de las leyendas | Se midieron los trazos y sus bordes claros en las 602 páginas. Cada línea queda dentro de un margen de 2 px alrededor de su trazo principal |
 
 | Imagen o grupo | Tratamiento |
 | --- | --- |
 | 001 y 002 | Recorte rectangular en los dos marcos de apertura |
 | 426 y 562 | Conservación de la altura de 1533 px |
 | 003 y 583 | Ajuste según la posición medida de la leyenda |
+| 070 | La leyenda derecha llega a `x = 975` en sus píxeles de borde. Su recorte conserva hasta `x = 976` inclusive |
 | 587, 591, 595–604 | Panel izquierdo ampliado para cabeceras contiguas |
 | 077 y 315 | Preservación de las notas visibles hasta el límite derecho del JPEG. Las filas nativas `[227, 307)` incluyen un pequeño margen de seguridad alrededor de las notas |
 | 565 | Preservación de una marca incompleta en el extremo superior derecho, dentro de `[986, 0, 1000, 17)`. Su identidad queda abierta |
 
-El ancho preparado es de 948 px en las páginas normales y de 974 px en 077, 315 y 565. Los píxeles transparentes tienen alfa 0 y los píxeles conservados tienen alfa 255. En las aperturas se usa RGB. El origen nativo es la esquina superior izquierda y los límites derecho e inferior son exclusivos. Para un píxel conservado, `x_preparado = x_nativo − x0` y `y_preparado = y_nativo − y0`, con `(x0, y0)` tomado del rectángulo de esa imagen. Los rectángulos transparentes se registran también en coordenadas nativas.
+El ancho preparado es de 953 px en las páginas normales y de 976 px en 077, 315 y 565. Las páginas conservan su escala nativa. Los píxeles transparentes tienen alfa 0 y los píxeles conservados tienen alfa 255. En las aperturas se usa RGB. El origen nativo es la esquina superior izquierda y los límites derecho e inferior son exclusivos. Para un píxel conservado, `x_preparado = x_nativo − x0` y `y_preparado = y_nativo − y0`, con `(x0, y0)` tomado del rectángulo de esa imagen. Los rectángulos transparentes se registran también en coordenadas nativas.
 
 ## Verificación y evidencia
 
-El `manifest.json` registra para cada imagen la página física y el identificador de su imagen en el PDF, las dimensiones, el recorte, las zonas transparentes, las excepciones, los SHA-256 del JPEG y del PNG y el SHA-256 del RGB conservado en orden de lectura por filas. La verificación vuelve a leer los JPEG desde MASTER-606 y exige igualdad de bytes. Decodifica cada PNG y exige coincidencia RGB de cada píxel conservado y coincidencia exacta de la máscara.
+El `manifest.json` registra para cada imagen la página física y el identificador de su imagen en el PDF, las dimensiones, el recorte, las zonas transparentes, los límites de las leyendas, las excepciones, los SHA-256 del JPEG y del PNG y el SHA-256 del RGB conservado en orden de lectura por filas. La verificación vuelve a leer los JPEG desde MASTER-606 y exige igualdad de bytes. Decodifica cada PNG y exige coincidencia RGB de cada píxel conservado y coincidencia exacta de la máscara.
 
 | Comprobación | Resultado |
 | --- | --- |
 | Extracción nativa | 604 JPEG distintos, 169.540.878 bytes en total y cero diferencias con sus flujos en el PDF |
-| Entrega preparada | 604 PNG, 785.148.795 bytes en total |
-| Igualdad de color | 850.799.710 píxeles conservados con cero diferencias RGB |
-| Área retirada | 73.928.290 píxeles de marco y margen exterior |
-| Ejecución completa de extracción, preparación y comprobación | 133,419 segundos en el equipo de trabajo |
-| Pruebas automatizadas | 6 aprobadas |
+| Entrega preparada | 604 PNG, 785.985.474 bytes en total |
+| Igualdad de color | 850.930.133 píxeles conservados con cero diferencias RGB |
+| Área retirada | 73.797.867 píxeles de marco y margen exterior |
+| Ejecución completa de extracción, preparación y comprobación | 137,287 segundos en el equipo de trabajo |
+| Pruebas automatizadas | 7 aprobadas |
 
-La geometría se cotejó en las 602 páginas normales mediante las dos cabeceras y la regla de la leyenda. El atlas privado muestra las zonas retiradas de todas ellas. El control de color detuvo la primera pasada en la imagen 565 y la inspección confirmó una marca incompleta en el original. La entrega conserva esa marca. En la pasada final se revisaron las 157 ampliaciones correspondientes a los 160 puntos de color u oscuridad que señaló el filtro en 128 imágenes. Todos esos puntos aparecen dentro de los motivos ornamentales. En las dos aperturas también se revisaron las cuatro esquinas y se comparó el perímetro excluido, con una diferencia máxima de 9 niveles por canal entre los dos originales. Las comparativas visuales incluyen las aperturas, las cabeceras ampliadas, ambas alturas y las excepciones de margen.
+La geometría se cotejó en las 602 páginas normales mediante las dos cabeceras y la leyenda. El atlas privado muestra las zonas retiradas de todas ellas. El control de color detuvo la primera pasada en la imagen 565 y la inspección confirmó una marca incompleta en el original. La entrega conserva esa marca. La revisión visual de la leyenda de la 070 motivó la medición de sus cuatro bordes en todas las páginas normales. El ajuste conserva 130.423 píxeles adicionales en torno a las leyendas de todo el conjunto.
 
-El SHA-256 de `manifest.json` es `87f5c98eb2ffac3ff1a62a6d15496c0a2898b6c9ffd1d0f828cc0d815e15f507`.
+Se revisaron las 157 ampliaciones correspondientes a los 160 puntos de color u oscuridad que señaló el filtro en 128 imágenes. Todos esos puntos aparecen dentro de los motivos ornamentales. En las dos aperturas también se revisaron las cuatro esquinas y se comparó el perímetro excluido, con una diferencia máxima de 9 niveles por canal entre los dos originales. Las comparativas visuales incluyen las aperturas, las cabeceras ampliadas, ambas alturas, las excepciones de margen y los contornos de la leyenda.
+
+El SHA-256 de `manifest.json` es `3efe3a6fdabb995d163cd3739dc97a3c955fe69d471bc0a87b422438660d2238`.
 
 Desde la raíz del repositorio se puede reproducir un conjunto nuevo o verificar la entrega existente con el entorno fijado por `uv.lock`.
 

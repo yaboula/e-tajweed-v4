@@ -20,6 +20,7 @@ RIGHT_NOTES = {77, 315}
 TOP_RIGHT_FRAGMENT = 565
 HEADER_END = 48
 BODY_LEFT, BODY_RIGHT = 30, 970
+REGULAR_LEFT, REGULAR_RIGHT = 24, 977
 
 
 def sha256(data):
@@ -40,6 +41,25 @@ def header_spans(rgb):
     columns = np.flatnonzero(green_rule(rgb[:3]).any(axis=0))
     runs = np.split(columns, np.flatnonzero(np.diff(columns) > 7) + 1)
     return [(int(run[0]), int(run[-1]) + 1) for run in runs if run.size and run[-1] - run[0] > 100]
+
+
+def legend_bounds(rgb, footer_y):
+    # Below the ornament, these four narrow windows contain the legend's vertical rules.
+    red, green, blue = rgb[footer_y + 34:footer_y + 69].astype(np.int16).transpose(2, 0, 1)
+    strong = ((green - red > 55) & (green - blue > 30) & (red < 140)).mean(axis=0)
+    faint = ((green - red > 20) & (green - blue > 8)).mean(axis=0)
+    guards = []
+    for left, right in ((20, 34), (450, 469), (530, 552), (963, 983)):
+        columns = np.flatnonzero(strong[left:right] > 0.6) + left
+        pale_columns = np.flatnonzero(faint[left:right] > 0.7) + left
+        if not columns.size or not pale_columns.size:
+            raise ValueError(f"Expected a legend rule in x=[{left}, {right})")
+        start, end = int(columns[0]) - 2, int(columns[-1]) + 3
+        if pale_columns[0] < start or pale_columns[-1] >= end:
+            raise ValueError("A legend rule extends beyond its guard")
+        guards.append((start, end))
+    first, inner_left, inner_right, last = guards
+    return first[0], inner_left[1], inner_right[0], last[1]
 
 
 def crop_geometry(number, rgb):
@@ -65,8 +85,11 @@ def crop_geometry(number, rgb):
     if not rule_rows.size or int(rule_rows[0]) - 90 != expected_offset:
         raise ValueError("Footer rule outside measured limits")
     footer_y = height + expected_offset
-    x0 = 26
-    x1 = width if number in RIGHT_NOTES or number == TOP_RIGHT_FRAGMENT else 974
+    foot_left, foot_center_left, foot_center_right, foot_right = legend_bounds(rgb, footer_y)
+    x0 = REGULAR_LEFT
+    x1 = width if number in RIGHT_NOTES or number == TOP_RIGHT_FRAGMENT else REGULAR_RIGHT
+    if not (x0 <= foot_left < foot_center_left < foot_center_right < foot_right <= x1):
+        raise ValueError("A legend outline extends outside the crop")
     exceptions = []
     if number in TALL_PAGES:
         exceptions.append("1533 px native height")
@@ -74,12 +97,14 @@ def crop_geometry(number, rgb):
         exceptions.append("shifted footer rule")
     if left1 - left0 > 200:
         exceptions.append("extended header panels")
+    if foot_right == REGULAR_RIGHT:
+        exceptions.append("right legend reaches widened crop boundary")
 
     transparent = [
         (x0, 0, left0 - 2, HEADER_END),
         (left1 + 2, 0, right0 - 2, HEADER_END),
         (x0, HEADER_END, BODY_LEFT, footer_y - 2),
-        (459, footer_y - 2, 541, footer_y + 30),
+        (foot_center_left, footer_y - 2, foot_center_right, footer_y + 30),
     ]
     if number == TOP_RIGHT_FRAGMENT:
         transparent.extend([(right1 + 2, 0, 986, HEADER_END), (986, 17, x1, HEADER_END)])
@@ -99,13 +124,16 @@ def crop_geometry(number, rgb):
         exceptions.append("right-margin note extends to native boundary")
     else:
         transparent.append((BODY_RIGHT, HEADER_END, x1, footer_y - 2))
-    if x1 > 974:
-        transparent.append((974, footer_y - 2, x1, height))
+    if foot_left > x0:
+        transparent.append((x0, footer_y - 2, foot_left, height))
+    if foot_right < x1:
+        transparent.append((foot_right, footer_y - 2, x1, height))
 
     return (x0, 0, x1, height), transparent, {
         "layout": "regular",
         "header_spans_x": spans,
         "footer_rule_y": footer_y,
+        "footer_legend_bounds_x": [foot_left, foot_center_left, foot_center_right, foot_right],
         "exceptions": exceptions,
     }
 
@@ -254,7 +282,7 @@ def run(master, output, verify):
     }
     report = {
         "mission": "ET-V4 — PREPARE-IMAGES-01",
-        "format_version": 1,
+        "format_version": 2,
         "master_sha256": source["sha256"],
         "coordinates": "zero-based native pixels, half-open rectangles [left, top, right, bottom)",
         "summary": summary,
